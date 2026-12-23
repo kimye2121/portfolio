@@ -171,29 +171,54 @@ function zoomPicker(pick) {
   const top = document.querySelector('.top');
   const experience = document.querySelector('#experience');
   const workSteps = [...document.querySelectorAll('.work-flow .node')];
+  // Keep the line and its active number on the same frame, even on fast wheel turns.
+  let workGoal = null, workValue = -1, workFrame = 0, workTime = 0;
+  function drawWorkFlow(now) {
+    const step = Math.max(0, Math.min(50, now - workTime)) / 700;
+    workTime = now;
+    const target = Math.max(0, workGoal);
+    workValue += Math.max(-step, Math.min(step, target - workValue));
+    if (Math.abs(target - workValue) < .001) workValue = workGoal;
+    workSteps.forEach((node, i) => {
+      node.classList.toggle('on', workValue >= i);
+      node.classList.toggle('current', !reduce && i === Math.floor(workValue));
+      if (i < workSteps.length - 1) node.closest('li').style.setProperty('--progress', Math.max(0, Math.min(1, workValue - i)));
+    });
+    workFrame = workValue === workGoal ? 0 : requestAnimationFrame(drawWorkFlow);
+  }
+
   function updateWorkFlow() {
     if (!workSteps.length) return;
+    const last = workSteps.length - 1;
     const box = experience.getBoundingClientRect();
-    const centers = workSteps.map(node => {
-      const r = node.getBoundingClientRect();
-      return r.top + r.height / 2;
-    });
-    // Finish at the header on desktop. On phones the tip follows the reading position.
-    const start = innerHeight * .9 - centers[0];
-    const travel = Math.max(1, start + box.top - top.offsetHeight);
-    const progress = start / travel * (centers.length - 1);
-    const steps = centers.map((y, i) => {
-      if (reduce) return 1;
-      if (!phone.matches) return progress - i;
-      const distance = innerHeight * .8 - y;
-      return i === centers.length - 1 ? distance : distance / (centers[i + 1] - y);
-    });
-    const current = steps.findLastIndex(p => p >= 0);
-    workSteps.forEach((node, i) => {
-      node.classList.toggle('on', steps[i] >= 0);
-      node.classList.toggle('current', !reduce && i === current);
-      if (i < steps.length - 1) node.closest('li').style.setProperty('--progress', Math.max(0, Math.min(1, steps[i])));
-    });
+    let next = last;
+    if (!reduce && box.bottom > 0) {
+      const first = workSteps[0].getBoundingClientRect();
+      const y = first.top + first.height / 2;
+      if (phone.matches) {
+        const tip = innerHeight * .62;
+        next = -1;
+        let prev = y;
+        for (let i = 1; i <= last && tip >= prev; i++) {
+          const rect = workSteps[i].getBoundingClientRect();
+          const end = rect.top + rect.height / 2;
+          next = i - 1 + Math.min(1, (tip - prev) / (end - prev));
+          prev = end;
+        }
+      } else {
+        const start = innerHeight * .9 - y;
+        const travel = start + box.top - top.offsetHeight + innerHeight * .12;
+        next = start < 0 ? -1 : Math.min(last, last * start / Math.max(1, travel));
+      }
+    }
+    if (workGoal === next && !reduce) return;
+    workGoal = next;
+    if (reduce || box.top >= innerHeight || box.bottom <= 0) workValue = next;
+    else if (workValue < 0) workValue = 0;
+    if (!workFrame) {
+      workTime = performance.now();
+      drawWorkFlow(workTime);
+    }
   }
 
   function update() {

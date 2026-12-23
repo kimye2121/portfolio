@@ -206,7 +206,10 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
 .work-flow{--join:var(--s-5);list-style:none;gap:var(--join)}
 .work-flow .pillar{position:relative;border:0;padding-top:var(--s-7)}
 .work-flow .node{left:var(--s-4);top:var(--s-4);display:grid;place-items:center;font-size:15px;line-height:1;color:var(--ink-3)}
-.work-flow .node.on{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.work-flow .node.on{color:var(--blue)}
+.work-flow .node.current{color:var(--on-blue)}
+.work-flow h3{transition:color .35s var(--ease)}
+.work-flow h3:has(.current){color:var(--blue)}
 .work-flow li:not(:last-child)::before,.work-flow li:not(:last-child)::after{
   content:"";position:absolute;left:var(--s-4);top:var(--s-4);width:calc(100% + var(--join));height:2px;background:var(--line-base);transform:translateY(-50%)}
 .work-flow li:not(:last-child)::after{background:var(--blue);transform-origin:left;transform:translateY(-50%) scaleX(var(--progress,1))}
@@ -534,6 +537,7 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   .hero-contact{margin-top:var(--s-3)}
   #experience{padding-block:var(--s-5)}
   #experience .sec-head{margin-bottom:var(--s-4)}
+  .work-flow .node{font-size:13px}
   #experience .work-flow{--join:var(--s-4);margin-top:var(--s-4);gap:var(--join)}
   .work-flow .pillar{padding:0 0 0 var(--s-7)}
   .work-flow li:not(:last-child)::before,.work-flow li:not(:last-child)::after{
