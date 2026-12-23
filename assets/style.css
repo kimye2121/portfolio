@@ -226,7 +226,7 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
 .facts li b{color:var(--ink-3);font-weight:400}
 
 /* ============ Project cards ============ */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-5)}
 .card{
   background:var(--surface);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
   box-shadow:var(--shadow-1);
@@ -659,8 +659,8 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
 /* ============ Projects: horizontal line, one project opened at a time ============ */
 .steps{display:none}
 @media (min-width:900px) and (min-height:560px){
-  .proj{height:467vh;padding:0} /* 3 projects + overview, about 92vh of scroll each */
-  .has-morph .proj{height:717vh} /* + intro: line finishes turning (150vh), projects slide in (100vh) — see TURN/SLIDE in line.js */
+  .proj{height:559vh;padding:0} /* 4 projects + overview, about 92vh of scroll each */
+  .has-morph .proj{height:809vh} /* + intro: line finishes turning (150vh), projects slide in (100vh) — see TURN/SLIDE in line.js */
   .has-morph .steps::after{content:"";position:absolute;left:-100vw;right:-100vw;top:-1px;height:var(--below,100vh);background:var(--bg-2);z-index:-1} /* the hero's gray, turned, now under the bar */
   .morphing .steps::after{visibility:hidden}
   .has-morph #projects .sec-head,.has-morph #projects .steps,.has-morph #projects .cards{transform:translateX(calc((1 - var(--slide,1))*100vw))}
@@ -672,7 +672,7 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   .proj .kicker{margin-bottom:12px}
   .proj .h1{font-size:clamp(26px,2.6vw,40px)}
   .steps{display:flex;position:relative;margin-bottom:24px} /* one blue line; the current project is the filled node */
-  .steps::before{content:"";position:absolute;left:-50vw;right:calc(100% - var(--fill,16.667%));top:-2px;height:2px;background:var(--blue);transition:right .7s var(--ease)} /* in from off-screen, up to the current circle */
+  .steps::before{content:"";position:absolute;left:-50vw;right:calc(100% - var(--fill,12.5%));top:-2px;height:2px;background:var(--blue);transition:right .7s var(--ease)} /* in from off-screen, up to the current circle */
   .step{flex:1;position:relative;background:none;border:0;font:inherit;font-size:15px;font-weight:600;color:var(--ink-3);padding:var(--s-5) 0 0;cursor:pointer;transition:color .4s}
   .step .node{left:50%;top:-1px;width:18px;height:18px}
   .step.on{color:var(--ink-2)}.step.current{color:var(--blue)}
@@ -695,10 +695,11 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   .proj .card h3{font-size:clamp(26px,2.2vw,34px)}
   .proj .br-pc{display:none}
   /* overview: after the last project the line runs on and all three sit side by side */
-  #projects .cards.overview{grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
+  #projects .cards.overview{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4)}
   #projects .cards.overview .card{grid-area:auto;display:flex;flex-direction:column;align-items:stretch;opacity:1;transform:none;pointer-events:auto;animation:ov-in .7s var(--ease) both}
   #projects .cards.overview .card:nth-child(2){animation-delay:.08s}
   #projects .cards.overview .card:nth-child(3){animation-delay:.16s}
+  #projects .cards.overview .card:nth-child(4){animation-delay:.24s}
   #projects .cards.overview .card .thumb{margin:0;border-radius:0;align-self:auto}
   #projects .cards.overview .card .detail{grid-template-rows:1fr;opacity:1}
   #projects .cards.overview .card .award{display:none}
@@ -710,8 +711,8 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   #projects .cards.overview{max-height:var(--avail,none);grid-template-rows:minmax(0,1fr)}
   #projects .cards.overview .card{min-height:0}
   #projects .cards.overview .card .body{flex:none}
-  #projects .cards.overview .card .thumb{aspect-ratio:1077/602;width:100%;flex:0 1 auto;min-height:96px;max-height:var(--ov-th,none)}   /* the pictures' own shape; on a short window all three are trimmed from the bottom by the same amount (--ov-th, set by line.js) */
-  #projects .cards.overview .card .body{padding:var(--s-4) var(--s-5) var(--s-5)}
+  #projects .cards.overview .card .thumb{aspect-ratio:1077/602;width:100%;flex:0 1 auto;min-height:96px;max-height:var(--ov-th,none)}   /* the pictures' own shape; on a short window all four are trimmed from the bottom by the same amount (--ov-th, set by line.js) */
+  #projects .cards.overview .card .body{padding:var(--s-4)}
   #projects .cards.overview .card .meta-row{margin-bottom:var(--s-4)}
   #projects .cards.overview .card h3{font-size:20px}
   #projects .cards.overview .card .sub{font-size:15px;margin-top:2px}
@@ -726,12 +727,18 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   .proj .card.active .detail{grid-template-rows:1fr;opacity:1}
 }
 
-/* narrow overview cards: the date goes under the label, the same in all three */
-@media (min-width:900px) and (max-width:1180px){
+/* narrow overview cards: the date goes under the label, the same in all four */
+@media (min-width:900px){
   #projects .cards.overview .card .meta-row{flex-direction:column;align-items:flex-start;gap:var(--s-1)}
 }
+@media (min-width:900px) and (max-height:740px), (min-width:900px) and (max-width:1200px) {
+  #projects .cards.overview .card .meta-row{display:none}
+}
+@media (min-width:900px) and (max-height:660px), (min-width:900px) and (max-width:1200px) and (max-height:740px) {
+  #projects .cards.overview .card .sub{display:none}
+}
 /* very short windows: tighten the overview text so the two-line headline still fits */
-@media (min-width:900px) and (min-height:560px) and (max-height:640px){
+@media (min-width:900px) and (min-height:560px) and (max-height:700px){
   #projects .cards.overview .card .thumb{min-height:48px}   /* give the words room first */
   #projects .cards.overview .card .body{padding:var(--s-3) var(--s-4)}
   #projects .cards.overview .card .meta-row{margin-bottom:var(--s-2)}
