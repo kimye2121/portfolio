@@ -176,8 +176,17 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
 .pillar p{color:var(--ink-3);font-size:16px}
 
 /* process diagram */
-.process{margin:var(--s-8) 0 var(--s-5);position:relative}
-.process svg{width:100%;height:auto;overflow:visible}
+.about-intro{display:flex;flex-direction:column;min-height:calc(100svh - var(--s-8) - var(--s-6));padding-bottom:var(--s-7)}
+.about-intro .kicker{margin-bottom:0}
+.process{flex:1;min-height:min(32vw, 12rem);margin-top:var(--s-7);position:relative}
+.process svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@media (max-height:820px) and (min-width:761px){
+  .about-intro{padding-bottom:var(--s-5)}
+  .about-intro .sec-head{margin-bottom:var(--s-5)}
+  .about-intro .pillars,.process{margin-top:var(--s-5)}
+  .about-intro .pillar{padding-top:var(--s-3)}
+  .about-intro .h1{font-size:clamp(26px,4.8vh,40px)}
+}
 .process .grp{fill:var(--blue-50)}
 .process .ph{font-size:21px;font-weight:600;fill:var(--blue);letter-spacing:0}
 .process .c1{fill:var(--blue-400)}.process .c2{fill:var(--blue-500)}.process .c3{fill:var(--blue)}
@@ -185,7 +194,17 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
 .process .ln{stroke:var(--blue);stroke-width:1.5;fill:none}
 .process .lb{fill:var(--blue);font-size:21px;font-weight:500;text-anchor:middle}
 
-#experience{margin-top:var(--sec-y);scroll-margin-top:calc(var(--s-8) + var(--s-6))}
+#experience{display:grid;align-items:center;min-height:calc(100svh - var(--s-8));padding-block:var(--s-8);scroll-margin-top:var(--s-8);background:var(--blue-50)}
+#experience .wrap{width:100%}
+@media (min-width:761px) and (max-height:700px){
+  #experience{padding-block:var(--s-5)}
+  #experience .sec-head{margin-bottom:var(--s-5)}
+  #experience .pillars{margin-top:var(--s-5)}
+  #experience .pillar{padding-top:var(--s-3)}
+  #experience .h1{font-size:clamp(26px,4.8vh,40px)}
+}
+#experience .pillar{border-color:var(--line-base)}
+#experience .pillar p,#experience .lead{color:var(--ink-2)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-7);margin-top:var(--sec-y)}
 /* two even columns: education + awards on the left, the long activity list on the right */
 .facts>:nth-child(2){grid-column:1;grid-row:2}
@@ -507,6 +526,10 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   .hero-title{font-size:min(7.4vw,34px)}
   .hero-contact{position:static;margin:0 var(--side);text-align:left}
   .hero-contact{margin-top:var(--s-3)}
+  #experience{padding-block:var(--s-5)}
+  #experience .sec-head{margin-bottom:var(--s-4)}
+  #experience .pillars{margin-top:var(--s-4);gap:var(--s-4)}
+  #experience .pillar{padding-top:var(--s-3)}
   .process{display:none}                     /* the three paragraphs above already say it; the wide diagram doesn't read on a phone */
   .meta-row{flex-wrap:wrap}
   .hero-contact{font-size:14px}
