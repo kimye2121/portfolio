@@ -1,0 +1,945 @@
+/* ============ Tokens ============ */
+:root{
+  /* ---- color: one blue scale + inks + surfaces. Never write a hex below this block. ---- */
+  --blue:#3064F0;         /* brand · links · current state · primary button */
+  --blue-600:#244FD1;     /* primary button hover */
+  --blue-500:#5C87FF;     /* process diagram, step 2 */
+  --blue-400:#7598FF;     /* process diagram, step 1 */
+  --blue-300:#8FAEFF;
+  --blue-100:#E6EDFF;
+  --blue-50:#F0F4FF;
+  --bg:#FCFCFD;
+  --bg-2:#F3F4F7;
+  --line-base:#D9E2FB;
+  --ink:#0B0D12;
+  --ink-2:#3B404B;
+  --ink-3:#696F7E;
+  --ink-4:#9AA0AC;
+  --rule:#E6E8EE;
+  --line-dash:#C9D5F7;    /* dashed "coming soon" boxes */
+  --surface:#FFFFFF;      /* cards, panels, buttons */
+  --on-blue:#FFFFFF;      /* text on a blue fill */
+  --ring:rgba(48,100,240,.12);
+  --wash:rgba(48,100,240,.05);       /* faint blue hatch on image placeholders */
+  --bg-clear:rgba(252,252,253,0);    /* top bar at rest */
+  --bg-glass:var(--bg);  /* top bar once scrolled: solid, nothing shows through it */
+  --shadow-1:0 1px 2px rgba(16,24,40,.04),0 8px 28px rgba(16,24,40,.05);    /* cards, project panel */
+  --shadow-hover:0 2px 4px rgba(16,24,40,.05),0 22px 48px rgba(48,100,240,.14);
+  --shadow-2:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.04);    /* small boxes: summary, stat */
+  --shadow-cover:0 20px 60px rgba(16,24,40,.08);
+  /* ---- radius ---- */
+  --radius:20px;          /* cards, covers, panels */
+  --radius-md:16px;       /* small boxes, image placeholders */
+  --radius-sm:12px;       /* list tiles, pictures inside a card */
+  --pill:999px;           /* buttons, tags */
+  /* ---- spacing: use only these steps ---- */
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:64px;
+  --side:40px;            /* page side margin (right of every section; left where there is no rail) */
+  --sec-y:clamp(96px,14.8vh,160px);          /* top of a section: 160 on a 1920×1080 screen, scaling down with the screen's height on laptops */
+  --sec-b:clamp(24px,4.4vh,48px);           /* bottom of a section */
+  --sec-y-lg:clamp(120px,18.5vh,200px);       /* ending blocks (contact, next project) */
+  /* ---- buttons & tags ---- */
+  --btn-y:14px;--btn-x:24px;--btn-fs:16px;           /* .btn */
+  --btn-sm-y:10px;--btn-sm-x:18px;--btn-sm-fs:15px;  /* .btn-sm (cover buttons) */
+  --tag-fs:12px;--tag-y:3px;--tag-x:10px;           /* small tags & badges */
+  --gutter:96px;          /* left rail where the flow line runs */
+  --node-x:40px;          /* rail center inside the gutter */
+  --maxw:1240px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html.arriving{scroll-behavior:auto}                 /* main page opening: go straight to the spot, no ride from the top */
+html.restoring body{opacity:0}                      /* back from a case study: nothing shows until the saved screen is in place */
+html.restoring *,html.restoring *::before,html.restoring *::after{transition:none!important}
+body{
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  background:var(--bg);color:var(--ink);
+  font-size:17px;line-height:1.65;letter-spacing:-.01em;
+  word-break:keep-all;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--blue);color:var(--on-blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+
+/* ============ The line (line.js) ============ */
+/* hero: Why → Decide → Validate, drawn once; on scroll .morph turns it into the project line */
+.hero-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.hero-line path{fill:none;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.hero-line .main{stroke:var(--blue);transition:stroke-dashoffset 1.7s linear .25s} /* keep in step with line.js (DRAW, light times) */
+.morph{position:fixed;inset:0;z-index:15;pointer-events:none;display:none}
+.m-line{position:absolute;height:2px;margin-top:-1px;transform-origin:0 50%;background:var(--blue)}
+.morph .node{transition:none}
+.m-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;display:none}  /* behind the page content */
+.m-bg i{position:absolute;width:6000px;height:6000px;background:var(--bg-2);transform-origin:0 0}
+.morphing .hero::before{visibility:hidden}
+/* while morphing, the overlay stands in for the hero line and the project bar */
+.morphing .hero-line,.morphing .hstep .node{visibility:hidden}
+.hstep .lbl{opacity:var(--hlbl,1)}
+.hero>*,.hero::before{opacity:var(--hfade,1)}
+.morphing .steps::before{visibility:hidden}
+.hero-line.drawn path{stroke-dashoffset:0}
+/* sections: a rail in the empty gutter that fills as you scroll and fades at the end */
+.rail{position:absolute;left:var(--node-x);bottom:0;width:2px;margin-left:-1px;background:var(--line-base);pointer-events:none;
+  -webkit-mask-image:linear-gradient(var(--ink) calc(100% - 120px),transparent);mask-image:linear-gradient(var(--ink) calc(100% - 120px),transparent)}
+.rail.joined{-webkit-mask-image:none;mask-image:none} /* runs on to the next section's circle instead of fading */
+.rail i{display:block;height:100%;background:var(--blue);transform:scaleY(var(--p,0));transform-origin:top}
+main,header,section{position:relative}
+main{overflow-x:clip}
+.on-top{position:relative;z-index:2}
+
+.node{
+  position:absolute;z-index:3;width:28px;height:28px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--line-base);
+  transform:translate(-50%,-50%);
+  transition:border-color .35s var(--ease),background .35s var(--ease),box-shadow .35s var(--ease),transform .35s var(--ease);
+}
+.node.on{border-color:var(--blue-300)}
+.node.current{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 8px var(--ring)}
+.node.lg{width:56px;height:56px;transform:translate(-50%,-50%) scale(.4);opacity:.4}
+.node.lg.on{transform:translate(-50%,-50%) scale(1);opacity:1;transition-duration:.6s}
+.node.lg.current{box-shadow:0 0 0 14px var(--ring)}
+
+/* ============ Layout ============ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--side) 0 var(--gutter);position:relative}
+.sec{padding:var(--sec-y) 0 var(--sec-b)}
+
+#about .rail{display:none}
+#projects .sec-head > .node{visibility:hidden} /* Projects: no circle before the title */
+.sec-head{position:relative;margin-bottom:var(--s-7)}
+.sec-head .node{left:calc(var(--node-x) - var(--gutter));top:15px}
+.sec-head{z-index:3}
+.kicker{display:inline-block;color:var(--blue);font-weight:700;font-size:17px;letter-spacing:0;margin-bottom:24px}
+.kicker .step{cursor:auto;color:var(--ink-3);font-weight:600;margin-right:8px}
+.h1{font-size:clamp(30px,3.6vw,52px);line-height:1.28;font-weight:800;letter-spacing:-.035em}
+.lead{color:var(--ink-3);font-size:18px;margin-top:var(--s-5);max-width:640px}
+
+/* ============ Header ============ */
+.top{
+  position:fixed;inset:0 0 auto 0;z-index:20;height:64px;
+  display:flex;align-items:center;
+  background:var(--bg-clear);backdrop-filter:blur(0);
+  transition:background .3s,backdrop-filter .3s,box-shadow .3s;
+}
+.top.scrolled{background:var(--bg-glass);box-shadow:0 1px 0 var(--rule)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;width:100%;padding-left:var(--side)}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:var(--s-2)}
+.nav{display:flex;gap:var(--s-5);font-size:15px;color:var(--ink-3);font-weight:500}
+.nav a.active{color:var(--blue)}
+@media (pointer:coarse),(max-width:760px){   /* small text links: a finger-sized area, same look */
+  .brand,.nav a,.back{position:relative}
+  .brand::after,.nav a::after,.back::after{content:"";position:absolute;inset:calc(var(--s-3)*-1) calc(var(--s-2)*-1)}
+}
+@media (hover:hover){.nav a:hover{color:var(--blue)}}   /* touch screens: no hover effects (a tap would leave them stuck) */
+
+/* ============ Hero ============ */
+.hero{min-height:100vh;min-height:100svh;position:relative;overflow:hidden;display:flex;align-items:center}
+/* projects ease in as the hero scrolls away */
+/* projects content arrives around the line: heading settles down, cards rise up */
+#projects .sec-head{opacity:var(--reveal,1);transform:translateY(calc((1 - var(--reveal,1))*-16px))}
+#projects .cards{opacity:var(--reveal,1);transform:translateY(calc((1 - var(--reveal,1))*56px))}
+#projects .step .st{opacity:var(--reveal,1)}
+.hero::before{ /* the diagonal split from the slides */
+  content:"";position:absolute;inset:0;background:var(--bg-2);
+  clip-path:polygon(0 0,var(--x0,59%) 0,var(--x1,80%) 100%,0 100%); /* --x0/--x1 set by line.js to follow the steps line */
+}
+.hero .wrap{width:100%;padding-left:var(--side);display:grid;grid-template-columns:1.15fr 1fr;align-items:center;min-height:100vh;min-height:100svh}
+.hero-title{font-size:clamp(34px,4.3vw,72px);line-height:1.22;font-weight:800;letter-spacing:-.045em;position:relative;z-index:2}
+.hero-title span{display:block;white-space:nowrap;opacity:0;transform:translateY(18px);animation:rise .9s var(--ease) forwards}
+.hero-title span:nth-child(2){animation-delay:.12s}
+.hero-title span:nth-child(3){animation-delay:.24s}
+.hero-title em{font-style:normal;color:var(--blue)}
+a[data-copy]{white-space:nowrap}   /* a number never breaks in two on a narrow screen */
+.sep{margin:0 var(--s-2)}   /* further from each contact than its copy mark is: each pair reads as one */
+a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margin-left:var(--s-1);vertical-align:-3px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2.5'/%3E%3Cpath d='M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2.5'/%3E%3Cpath d='M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15'/%3E%3C/svg%3E") center/contain no-repeat}   /* a copy mark: a click copies */
+.hero-contact{position:absolute;left:max(var(--side),calc((100% - var(--maxw))/2 + var(--side)));bottom:56px;color:var(--ink-3);font-size:15px;z-index:2}
+@media (hover:hover){.hero-contact a:hover{color:var(--blue)}}
+/* resume button on the cover: sits right above the contact line */
+.hero-docs{position:absolute;left:max(var(--side),calc((100% - var(--maxw))/2 + var(--side)));bottom:96px;z-index:2;display:flex;flex-wrap:wrap;gap:var(--s-3)}
+/* cover buttons = the small size of .btn (same border, radius, weight; only padding and type size differ) */
+.hero-doc{display:inline-flex;align-items:center;gap:var(--s-2);
+  padding:var(--btn-sm-y) var(--btn-sm-x);border-radius:var(--pill);border:1px solid var(--blue);background:var(--blue);color:var(--on-blue);font-size:var(--btn-sm-fs);font-weight:600;transition:all .25s var(--ease)}
+@media (hover:hover){.hero-doc:hover{background:var(--blue-600);border-color:var(--blue-600)}}
+.hero-steps{position:relative;height:min(78vh,760px);z-index:2}
+.hstep{position:absolute;display:block}
+.hstep .node{left:0;top:0}
+.hstep .lbl{position:absolute;left:36px;top:-24px;white-space:nowrap}
+.hstep b,.hstep small{transition:color .6s var(--ease)}
+.hstep b{display:block;font-size:clamp(24px,2.2vw,34px);font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.hstep small{display:block;font-size:clamp(15px,1.3vw,19px);color:var(--ink-3);margin-top:var(--s-2)}
+.hstep.s1{left:6%;top:14%}
+.hstep.s2{left:30%;top:47%}
+.hstep.s3{left:54%;top:80%}
+.hstep .node.current + .lbl b,.hstep .node.current + .lbl small{color:var(--blue)}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ============ About ============ */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5);margin-top:var(--s-7)}
+.pillar{border-top:1px solid var(--rule);padding-top:var(--s-5)}
+.pillar h3{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-bottom:var(--s-2)}
+.pillar p{color:var(--ink-3);font-size:16px}
+
+/* process diagram */
+.process{margin:var(--s-8) 0 var(--s-5);position:relative}
+.process svg{width:100%;height:auto;overflow:visible}
+.process .grp{fill:var(--blue-50)}
+.process .ph{font-size:21px;font-weight:600;fill:var(--blue);letter-spacing:0}
+.process .c1{fill:var(--blue-400)}.process .c2{fill:var(--blue-500)}.process .c3{fill:var(--blue)}
+.process .ct{fill:var(--on-blue);font-size:22px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.process .ln{stroke:var(--blue);stroke-width:1.5;fill:none}
+.process .lb{fill:var(--blue);font-size:21px;font-weight:500;text-anchor:middle}
+
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-7);margin-top:var(--s-7)}
+/* two even columns: education + awards on the left, the long activity list on the right */
+.facts>:nth-child(2){grid-column:1;grid-row:2}
+.facts>:nth-child(3){grid-column:2;grid-row:1/span 2}
+.facts h3{font-size:17px;font-weight:700;margin-bottom:var(--s-3)}
+.facts ul{list-style:none}
+.facts li{display:grid;grid-template-columns:136px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--rule);font-size:16px;color:var(--ink-2)}
+.facts li time{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.facts li small{display:block;color:var(--ink-3);font-size:14px}
+.facts .skills{grid-column:1/-1}
+.facts .skills li{align-items:baseline}
+.facts .skills li b{font-weight:600;color:var(--ink-2)}
+.fact-toggle{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:default}   /* a plain heading on wider screens; a fold toggle on phones */
+.fact-toggle small{display:none}
+.facts .skills span{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.facts .skills i{font-style:normal;font-size:var(--tag-fs);font-weight:500;color:var(--ink-2);background:var(--bg-2);padding:var(--tag-y) var(--tag-x);border-radius:var(--pill)}
+/* program logos: Unity/Claude are single-colour SVGs painted in the brand colour via mask; the rest are full-colour pictures */
+.facts .skills i.lg{display:inline-flex;align-items:center;gap:6px}
+.facts .skills i.lg::before{content:"";width:14px;height:14px;flex:none}
+.lg-unity::before,.lg-claude::before{background:var(--lc);-webkit-mask:var(--lm) center/contain no-repeat;mask:var(--lm) center/contain no-repeat}
+.lg-unity{--lc:#222C37;--lm:url(img/logos/unity.svg)}
+.lg-claude{--lc:#D97757;--lm:url(img/logos/claude.svg)}
+.lg-figma::before{background:url(img/logos/figma.svg) center/contain no-repeat}
+.lg-word::before{background:url(img/logos/word.webp) center/contain no-repeat}
+.lg-powerpoint::before{background:url(img/logos/powerpoint.webp) center/contain no-repeat}
+.lg-excel::before{background:url(img/logos/excel.webp) center/contain no-repeat}
+.lg-notion::before{background:url(img/logos/notion.webp) center/contain no-repeat}
+.lg-chatgpt::before{background:url(img/logos/chatgpt.webp) center/contain no-repeat}
+.lg-gemini::before{background:url(img/logos/gemini.webp) center/contain no-repeat}
+.lg-stitch::before{background:url(img/logos/stitch.webp) center/contain no-repeat;border-radius:3px}
+.lg-flow::before{background:url(img/logos/flow.webp) center/contain no-repeat;border-radius:3px}
+.lg-antigravity::before{background:url(img/logos/antigravity.webp) center/contain no-repeat}
+.facts li b{color:var(--ink-3);font-weight:400}
+
+/* ============ Project cards ============ */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
+.card{
+  background:var(--surface);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-1);
+  transition:transform .4s var(--ease),box-shadow .4s var(--ease);
+}
+@media (hover:hover){.card:hover{transform:translateY(-6px);box-shadow:var(--shadow-hover)}}
+.card .thumb{aspect-ratio:16/9;overflow:hidden;background:var(--bg-2)}
+.card .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+@media (hover:hover){.card:hover .thumb img{transform:scale(1.04)}}
+.card .body{padding:var(--s-5) var(--s-5) var(--s-6);display:flex;flex-direction:column;flex:1}
+.meta-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);margin-bottom:var(--s-4)}
+.pill{display:inline-block;background:var(--blue-100);color:var(--blue-600);font-size:13px;font-weight:500;padding:var(--s-1) var(--s-3);border-radius:var(--pill);white-space:nowrap}
+.period{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card h3{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.card h3 small{font-size:18px;font-weight:700;color:var(--ink-2)}
+.card .sub{font-weight:600;color:var(--ink-2);margin-top:var(--s-2);font-size:16px}
+.card .award{color:var(--ink-3);font-size:14px;margin-top:4px;line-height:1.55}
+.card .role{color:var(--ink-2);font-size:14px;font-weight:600;margin-top:var(--s-3)}
+.card .role b{color:var(--blue);font-weight:600;margin-right:var(--s-2)}
+.card .role + .award{margin-top:2px}
+.mini{list-style:none;margin-top:auto;padding-top:24px;border-top:1px solid var(--rule);position:relative}
+.card .award + .mini{margin-top:24px}
+.mini li{--dot:12px;display:grid;grid-template-columns:86px 1fr;gap:var(--s-3);align-items:baseline;padding:var(--s-1) 0 var(--s-1) var(--s-5);position:relative;font-size:15px}
+.mini li::before{content:"";position:absolute;left:0;top:var(--dot);width:12px;height:12px;border-radius:50%;background:var(--blue-300)}
+/* the line runs dot to dot (each item draws its piece down to the next dot), so a two-line item never pushes it past the last dot */
+.mini li:not(:last-child)::after{content:"";position:absolute;left:5px;top:calc(var(--dot) + 6px);height:100%;width:2px;background:var(--blue-300)}
+.mini li:last-child::before{background:var(--blue)}
+.mini li b{color:var(--blue);font-weight:500}
+.mini li span{color:var(--ink-2)}
+/* goal + result: shown only when all three projects sit side by side (the single views already showed role and Why–Decide–Validate) */
+.card .ov{display:none}
+.card .peek{display:none}   /* fold-out toggle: phones only */
+.todo{color:var(--ink-4)} /* "작성 예정": empty on purpose; listed in the editor board */
+.card .more{margin-top:var(--s-5);font-size:15px;font-weight:600;color:var(--blue);display:flex;align-items:center;gap:var(--s-2)}
+.card .more::after{content:"→";transition:transform .3s var(--ease)}
+@media (hover:hover){.card:hover .more::after{transform:translateX(4px)}}
+
+/* ============ Archive ============ */
+.archive{display:grid;grid-template-columns:repeat(2,1fr);gap:0 var(--s-7)}
+.arc{display:grid;grid-template-columns:120px 1fr auto;gap:var(--s-2) var(--s-5);padding:var(--s-5) var(--s-1);border-top:1px solid var(--rule);transition:background .3s}
+@media (hover:hover){.arc:hover{background:var(--blue-50)}}
+@media (min-width:761px) and (max-width:899px){.archive{grid-template-columns:1fr}}   /* two columns do not fit a tablet held upright */
+.arc h3{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.arc .arc-thumb{grid-row:1/span 4;align-self:start;aspect-ratio:1/1;padding:var(--s-2);font-size:12px;border-radius:var(--radius-sm);overflow:hidden}
+.arc .arc-thumb::before{content:none}
+.arc .arc-thumb:has(img){padding:0;border:0}   /* a real picture fills the whole square */
+.arc .arc-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.arc p{grid-column:2/-1;color:var(--ink-3);font-size:15px}
+.arc .period{align-self:center}
+.arc .tags{grid-column:2/-1;display:flex;gap:var(--s-2);flex-wrap:wrap;margin-top:4px}
+.arc .tags span{display:inline-block;font-size:var(--tag-fs);font-weight:600;color:var(--blue-600);background:var(--blue-100);padding:var(--tag-y) var(--tag-x);border-radius:var(--pill)}
+
+/* ============ Contact / end ============ */
+.end{padding:var(--sec-y-lg) 0 clamp(72px,11vh,120px);text-align:center;position:relative}
+.end .wrap{padding-left:var(--side)} /* centered block: even margins, no rail */
+.end .node-wrap{position:relative;height:56px;margin:0 auto 48px}
+.end .node{left:50%;top:50%}
+.end-line{position:absolute;left:-50vw;right:50%;top:50%;height:2px;margin-top:-1px;background:var(--blue);transform:scaleX(var(--p,0));transform-origin:0 50%}
+.end-out{position:absolute;left:50%;right:-50vw;top:50%;height:2px;margin-top:-1px;background:var(--blue);transform:scaleX(var(--p,0));transform-origin:0 50%}
+.end h2{font-size:clamp(30px,4vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1.3}
+.end h2 em{font-style:normal;color:var(--blue)}
+.profile{display:flex;gap:var(--s-6);align-items:center;max-width:680px;margin:var(--s-7) auto 0;text-align:left}
+.profile img{flex:none;width:128px;height:128px;border-radius:50%;background:var(--bg-2)}
+.profile p{color:var(--ink-3);font-size:16px}
+.end .profile-name{color:var(--ink);font-weight:700;font-size:18px;margin:0 0 var(--s-2)}
+.profile-name span{color:var(--blue);font-weight:600;font-size:15px;margin-left:8px}
+.contact-text{margin-top:var(--s-5);color:var(--ink-3);font-size:15px}   /* same as the cover: plain text, a click copies */
+@media (hover:hover){.contact-text a:hover{color:var(--blue)}}
+.contact-links{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-7)}
+.btn{display:inline-flex;align-items:center;gap:var(--s-2);padding:var(--btn-y) var(--btn-x);border-radius:var(--pill);font-weight:600;font-size:var(--btn-fs);border:1px solid var(--rule);background:var(--surface);transition:all .25s var(--ease)}
+@media (hover:hover){.btn:hover{border-color:var(--blue);color:var(--blue)}}
+.copied{position:fixed;left:50%;bottom:32px;transform:translate(-50%,12px);background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;padding:var(--s-3) var(--s-4);border-radius:var(--pill);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease);z-index:50}
+.copied.show{opacity:1;transform:translate(-50%,0)}
+.pv-win{position:relative}.pv-win .copied{position:absolute;bottom:88px;white-space:nowrap}   /* inside a popup: above its page buttons */
+.btn.primary{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+@media (hover:hover){.btn.primary:hover{background:var(--blue-600);color:var(--on-blue)}}
+.doc.soon{color:var(--ink-4);cursor:default;pointer-events:none}
+/* one "coming soon" badge for every button */
+.doc.soon::after{content:"준비 중";font-size:12px;font-weight:600;color:var(--ink-4);background:var(--bg-2);padding:2px var(--s-2);border-radius:var(--pill)}
+
+/* ============ Case study pages ============ */
+.cs-hero{padding:var(--sec-y) 0 var(--s-7);position:relative}
+.cs-sum{padding:0 0 var(--sec-b)}
+.cs-sum .cs-meta{margin-top:0}
+.cs-sum .summary{margin-top:var(--s-7)}
+.cs-hero .wrap{z-index:2}
+.back{display:inline-flex;gap:var(--s-2);color:var(--ink-3);font-size:15px;font-weight:500;margin-bottom:var(--s-6)}
+@media (hover:hover){.back:hover{color:var(--blue)}}
+.cs-title{font-size:clamp(38px,5vw,72px);font-weight:800;letter-spacing:-.045em;line-height:1.15;margin:var(--s-4) 0 var(--s-3)}
+.cs-title small{font-size:.42em;font-weight:700;color:var(--ink-2);letter-spacing:-.02em;margin-left:var(--s-2)}
+.cs-sub{font-size:clamp(18px,1.6vw,22px);color:var(--ink-2);font-weight:600}
+.cs-tagline{color:var(--ink-3);margin-top:8px;max-width:640px}
+.cs-cover{margin-top:var(--s-7);width:fit-content;max-width:100%;position:relative}
+.cs-cover::before{content:"";position:absolute;left:-100vw;right:-100vw;top:-4000px;bottom:100%;background:var(--bg-2);z-index:-1}
+.cs-cover::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% - 50vw);top:0;bottom:65%;background:var(--bg-2);z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%)}   /* grey block: from the top of the page down to the middle of the cover picture */
+.cs-cover img{width:auto;max-width:100%;height:auto;border-radius:var(--radius);box-shadow:var(--shadow-cover)}   /* shown at most at the file's own size: never scaled up */
+.cs-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-5);margin-top:var(--s-7)}
+.cs-meta div{border-top:2px solid var(--ink);padding-top:var(--s-3)}
+.cs-meta dt{font-size:13px;color:var(--ink-3);font-weight:600;letter-spacing:.04em;margin-bottom:var(--s-2)}
+.cs-meta dd{font-size:16px;color:var(--ink-2);line-height:1.45}
+.cs-meta dd span{display:block}
+.cs-meta dd span+span{margin-top:var(--s-3)}
+.cs-meta .m-role{grid-column:span 2}
+.cs-meta .m-wide{grid-column:1/-1;border-top:1px solid var(--rule)}
+.cs-meta .m-half{grid-column:span 2;border-top:1px solid var(--rule)}   /* two short blocks share the second row */
+.cs-meta .m-half dd.list{flex-direction:column;gap:var(--s-1)}                /* skills, awards, deliverables: a full-width line under the first row */
+.cs-meta dd.tags{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.cs-meta dd.tags i{font-style:normal;font-size:14px;font-weight:500;color:var(--ink-2);background:var(--rule);padding:var(--s-1) var(--s-3);border-radius:var(--pill)}   /* keyword chips: filled, no border, so they do not read as buttons */
+.cs-meta dd.list{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-5)}
+.cs-meta dd.list span+span{margin-top:0}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5);margin-top:var(--s-7)}
+.summary div{background:var(--bg-2);border-radius:var(--radius-md);padding:var(--s-5)}
+.summary b{color:var(--blue);font-weight:600;font-size:14px;display:block;margin-bottom:var(--s-2)}
+.summary span{font-size:17px;font-weight:600;letter-spacing:-.02em}
+
+.cs-sec{padding:var(--sec-y) 0 calc(var(--s-8) + var(--s-5))}   /* case study sections: a clear break before the next one */
+/* case studies: a bit more air between blocks (statement → text → list → pictures) */
+.cs-sec .prose{margin-top:var(--s-6)}
+.cs-sec .prose li{margin:12px 0}
+.cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose{margin-top:var(--s-8)}
+.cs-sec .prose + .stat-row,.cs-sec .prose + .figs.one{margin-top:var(--s-5)}   /* a sentence that introduces numbers or one picture stays with them */
+.cs-sec .figs.tight{margin-top:var(--s-5)}   /* a picture group tucked under a related one (video + stills): same gap as inside the grid */
+.lead,.cs-tagline,.cs-sec .prose p,.cs-sec .prose li,.cmp-text p,.other p,.summary div{text-wrap:balance}   /* even lines: no one word left alone on the last one */
+.statement{font-size:clamp(26px,2.8vw,40px);font-weight:800;letter-spacing:-.035em;line-height:1.35;max-width:900px}
+.statement em{font-style:normal;color:var(--blue)}
+.prose{max-width:760px;margin-top:var(--s-5);color:var(--ink-2)}
+.cs-sec .prose,.cs-sec .dummy{max-width:900px}   /* case study body text */
+.prose p + p{margin-top:var(--s-4)}
+.prose ul + p{margin-top:var(--s-4)}   /* same gap after a list as before it */
+.prose ul{margin:var(--s-4) 0 0 1.1em}
+.prose li{margin:var(--s-2) 0}
+.figs{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-5);margin-top:var(--s-7)}
+.figs.one{grid-template-columns:1fr}
+@media (min-width:761px){.figs.three{grid-template-columns:repeat(3,minmax(0,1fr))}}   /* three of a kind in one row; one column on phones */
+.figs.ba{grid-template-columns:repeat(2,minmax(0,1fr))}   /* before and after stay side by side, on phones too */
+/* one change per card: what changed on the left, old screen → new screen on the right */
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px) var(--s-7) minmax(0,280px);align-items:center;column-gap:var(--s-3);margin-top:var(--s-5);padding:var(--s-7);background:var(--bg-2);border-radius:var(--radius);word-break:keep-all}
+.cmp-text{padding-right:var(--s-5)}
+.cmp-label{display:block;margin-bottom:var(--s-2);color:var(--blue);font-weight:700;font-size:15px}
+.cmp h3{font-size:24px;line-height:1.35}
+.cmp p{margin-top:var(--s-4);color:var(--ink-3)}
+.cmp p.now{margin-top:var(--s-2);color:var(--ink)}
+.cmp p b{margin-right:var(--s-1)}
+.cmp p.now b{color:var(--blue)}
+.cmp .fig{margin:0}
+.cmp .fig img{aspect-ratio:auto 421/905}
+.cmp figcaption,.ba figcaption,.three figcaption{margin:0 0 var(--s-3);text-align:center;font-weight:700;font-size:15px;color:var(--ink-3)}
+.cmp .after figcaption,.ba .after figcaption{color:var(--blue)}
+.cmp-arrow{text-align:center;font-size:32px;color:var(--blue)}
+@media (max-width:900px){.cmp{grid-template-columns:minmax(0,1fr) var(--s-5) minmax(0,1fr);column-gap:var(--s-1);padding:var(--s-5) var(--s-3)}.cmp-text{grid-column:1/-1;padding:0;margin-bottom:var(--s-5)}.cmp h3{font-size:19px}.cmp-arrow{font-size:20px}}
+.ph-img{
+  aspect-ratio:16/10;border-radius:var(--radius-md);background:
+   repeating-linear-gradient(135deg,transparent 0 14px,var(--wash) 14px 15px),var(--bg-2);
+  border:1.5px dashed var(--line-dash);display:flex;align-items:center;justify-content:center;text-align:center;
+  color:var(--ink-4);font-size:14px;padding:var(--s-4);
+}
+.ph-img::before{content:"이미지 준비 중 · ";font-weight:700;color:var(--blue-300);margin-right:4px}
+.ph-img{flex-wrap:wrap;align-content:center}
+.ph-img[data-size]::after{content:"권장 " attr(data-size) "px (화면의 약 2배, 비율 고정)";flex-basis:100%;margin-top:var(--s-2);font-size:13px;font-weight:600;color:var(--blue)} /* the size to crop a picture to */
+.figs.one .ph-img{aspect-ratio:21/9}
+.fig video{width:100%;height:auto;display:block;border-radius:var(--radius-md);box-shadow:var(--shadow-2);background:var(--bg-2)}   /* a screen recording, shown whole */
+/* "⋮" more menu on top of a recording: picks the video quality */
+.fig.video{position:relative}
+.v-more{position:absolute;top:var(--s-3);right:var(--s-3);z-index:2;transition:opacity .25s var(--ease)}
+.fig.video.idle .v-more:not([open]){opacity:0;pointer-events:none}   /* hides with the player's bar */
+/* fullscreen: the figure (video + ⋮) fills the screen */
+.fig.video:fullscreen{display:grid;place-items:center;background:var(--ink)}
+.fig.video:-webkit-full-screen{display:grid;place-items:center;background:var(--ink)}
+.fig.video.is-full video{width:100vw;height:100vh;object-fit:contain;border-radius:0;box-shadow:none;background:var(--ink)}   /* fits the screen; the bar stays inside it */
+.fig.video.is-full .v-more{top:var(--s-5);right:var(--s-5)}
+.fig.video.is-full.idle{cursor:none}
+/* our fullscreen button sits where the player's own one was (that one is hidden: it would leave the ⋮ menu behind) */
+.fig.video video::-webkit-media-controls-fullscreen-button{display:none}
+.v-fs{position:absolute;right:var(--s-2);bottom:var(--s-6);z-index:2;width:var(--s-6);height:var(--s-6);display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;color:var(--on-blue);transition:opacity .25s var(--ease)}
+.v-fs svg{width:var(--s-5);height:var(--s-5);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v-fs .off,.fig.video.is-full .v-fs .on{display:none}
+.fig.video.is-full .v-fs .off{display:inline}
+.fig.video.idle .v-fs{opacity:0;pointer-events:none}
+.v-more>summary{list-style:none;cursor:pointer;user-select:none;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--pill);
+  background:color-mix(in srgb,var(--ink) 55%,transparent);color:var(--on-blue);font-size:20px;font-weight:700;line-height:1;transition:background .2s var(--ease)}
+.v-more>summary::-webkit-details-marker{display:none}
+.v-more[open]>summary,.v-more>summary:focus-visible{background:var(--blue)}
+@media (hover:hover){.v-more>summary:hover{background:color-mix(in srgb,var(--ink) 75%,transparent)}}
+.v-more .menu{position:absolute;right:0;top:calc(100% + var(--s-2));min-width:180px;display:grid;padding:var(--s-2);
+  background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-sm);box-shadow:var(--shadow-2)}
+.v-more .menu b{padding:var(--s-1) var(--s-3) var(--s-2);font-size:13px;font-weight:600;color:var(--ink-3)}
+.v-more .menu button+b,.v-more .menu .rates+b{margin-top:var(--s-2);padding-top:var(--s-3);border-top:1px solid var(--rule)}   /* a line between groups */
+.v-more .rates{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-1)}   /* playback speeds side by side */
+.v-more .rates button{grid-template-columns:1fr;justify-items:center;padding:var(--s-2) var(--s-1)}
+.v-more .rates button::before{display:none}
+.v-more .rates button[aria-pressed="true"]{background:var(--blue-50)}
+/* the player's own bar keeps play, time and fullscreen; sound lives in the ⋮ menu */
+.fig.video video::-webkit-media-controls-mute-button,
+.fig.video video::-webkit-media-controls-volume-slider,
+.fig.video video::-webkit-media-controls-volume-control-container{display:none}
+.v-more .menu button{display:grid;grid-template-columns:var(--s-4) 1fr auto;align-items:baseline;gap:var(--s-2);font:inherit;font-size:15px;font-weight:600;color:var(--ink-2);text-align:left;
+  padding:var(--s-2) var(--s-3);border:0;border-radius:var(--radius-sm);background:none;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
+.v-more .menu button::before{content:""}
+.v-more .menu button small{color:var(--ink-3);font-weight:500;font-size:13px}
+.v-more .menu button[aria-pressed="true"]{color:var(--blue)}
+.v-more .menu button[aria-pressed="true"]::before{content:"✓"}
+@media (hover:hover){.v-more .menu button:hover{background:var(--blue-50);color:var(--blue)}}
+.fig img{width:100%;height:auto;display:block;border-radius:var(--radius-md);box-shadow:var(--shadow-2);aspect-ratio:16/10;object-fit:cover}
+.figs.one .fig img{aspect-ratio:21/9}   /* same box as the placeholder it replaced: a slightly off-size picture is cropped, never breaks the row */ /* a real picture that replaced a .ph-img */
+.fig.slide img,.figs.one .fig.slide img{aspect-ratio:16/9}   /* a whole 16:9 slide: never cropped */
+.cs-links{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-6)}   /* links out to a project's live sites */
+/* "기타 자료": the project's other files, folded into one button beside the main PDF; opens a list to pick from */
+.doc-menu{position:relative}
+.doc-menu>summary{list-style:none;cursor:pointer;user-select:none}
+.doc-menu>summary::-webkit-details-marker{display:none}
+.doc-menu>summary::after{content:"▾";color:var(--blue);transition:transform .2s var(--ease)}
+.doc-menu[open]>summary::after{transform:rotate(180deg)}
+.doc-menu[open]>summary{border-color:var(--blue);color:var(--blue)}
+.doc-menu .menu{position:absolute;left:0;top:calc(100% + var(--s-2));z-index:30;width:max-content;min-width:300px;max-width:calc(100vw - 2*var(--s-5));
+  list-style:none;margin:0;padding:var(--s-2);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-sm);box-shadow:var(--shadow-2)}
+.doc-menu .menu a{display:block;position:relative;padding:var(--s-3) var(--s-7) var(--s-3) var(--s-4);border-radius:var(--radius-sm);font-weight:600;font-size:15px;transition:background .2s var(--ease),color .2s var(--ease)}
+.doc-menu .menu a small{display:block;color:var(--ink-3);font-weight:500;font-size:13px}
+.doc-menu .menu a::after{content:"↓";position:absolute;top:var(--s-3);right:var(--s-4);color:var(--blue)}
+.doc-menu .menu a[data-file]::after{content:"›"}
+.doc-menu .menu a[target="_blank"]::after{content:"↗"}   /* outside links open in a new tab, not a download */
+@media (hover:hover){.doc-menu .menu a:hover{background:var(--blue-50);color:var(--blue)}}
+/* phone: one "자료 다운로드" button in place of several download buttons (built by line.js) */
+.dl-all{display:none}
+.doc-menu .menu .soon{display:block;padding:var(--s-3) var(--s-4);font-weight:600;font-size:15px;color:var(--ink-4)}
+.doc-menu .menu .soon small{display:block;font-weight:500;font-size:13px}
+.stat-row{display:flex;flex-wrap:wrap;gap:var(--s-4);margin-top:var(--s-7)}
+.stat{background:var(--bg-2);border-radius:var(--radius-md);padding:var(--s-5);width:260px}   /* every number card is the same width */
+.stat b{display:block;font-size:44px;font-weight:800;letter-spacing:-.04em;color:var(--blue);line-height:1.1}
+.stat span{display:block;margin-top:var(--s-2);color:var(--ink-3);font-size:15px;line-height:1.45}
+/* placeholder for text that is still to come: says what will go here, shows skeleton lines, invents nothing */
+.dummy{margin-top:var(--s-5);max-width:760px;padding:var(--s-5);border:1.5px dashed var(--line-dash);border-radius:var(--radius-md);background:var(--bg)}
+.dummy p{margin-top:var(--s-3);color:var(--ink-3);font-size:15px}
+.dummy i{display:block;height:10px;margin-top:12px;border-radius:6px;background:var(--bg-2)}
+.dummy i:nth-of-type(2){width:86%}.dummy i:nth-of-type(3){width:62%}
+.next{display:block;padding:var(--sec-y-lg) var(--side) clamp(72px,11vh,120px);text-align:center}
+.next .node-wrap{position:relative;height:56px;margin:0 auto var(--side)}
+.next .node{left:50%;top:50%}
+.next .node.lg{width:40px;height:40px}
+.next .node.lg.current{box-shadow:0 0 0 10px var(--ring)}
+.next small{color:var(--ink-3);font-size:14px;letter-spacing:.08em}
+/* end of a case study: the other two projects side by side, then a way back to the main page */
+.others{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-5);max-width:880px;margin:var(--s-5) auto var(--s-7);text-align:left}
+.other{background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-1);display:flex;flex-direction:column;transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+@media (hover:hover){.other:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}}
+.other .thumb{aspect-ratio:16/9;overflow:hidden;background:var(--bg-2)}
+.other .thumb img{width:100%;height:100%;object-fit:cover}
+.other .o-body{padding:var(--s-5)}
+.other h3{font-size:20px;font-weight:700;letter-spacing:-.02em;margin-top:var(--s-3);transition:color .3s}
+.other h3 small{font-size:15px;font-weight:600;color:var(--ink-3)}
+.other p{color:var(--ink-3);font-size:15px;margin-top:2px}
+@media (hover:hover){.other:hover h3{color:var(--blue)}}
+/* archive pages: the other three archive projects side by side, smaller than the two-up version */
+.others.three{grid-template-columns:repeat(3,1fr);gap:var(--s-4)}
+.others.three .o-body{padding:var(--s-4)}
+.others.three h3{font-size:17px}
+.others.three p{font-size:14px;word-break:keep-all}
+@media (max-width:760px){.others.three{grid-template-columns:1fr}}
+
+/* ============ Reveal ============ */
+.js .rv{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+.js .rv:has(img){transition-duration:.45s}
+
+/* ============ Responsive ============ */
+@media (min-width:1800px){
+  :root{--maxw:1600px}
+}
+@media (max-width:1080px){
+  .cards{grid-template-columns:1fr 1fr}
+  .cs-meta{grid-template-columns:1fr 1fr}
+  .cs-meta .m-half{grid-column:span 1}
+}
+@media (max-width:760px){
+  :root{--gutter:52px;--node-x:20px;--side:20px;--sec-y:120px;--sec-b:24px}
+  body{font-size:16px}
+  .nav{gap:16px;font-size:14px}
+  .nav a.hide-sm{display:none}
+  .hero .wrap{grid-template-columns:1fr;align-content:center;gap:24px}
+  .hero-steps{height:190px;margin-left:12px}          /* lower + wider = a gentler diagonal (~48° instead of ~62°) */
+  .hstep.s1{left:4%;top:8%}.hstep.s2{left:23%;top:46%}.hstep.s3{left:42%;top:84%}
+  .hero-title span{white-space:normal}
+  .hero{flex-direction:column;align-items:stretch;justify-content:center;padding:var(--s-8) 0 var(--s-6)}
+  .hero .wrap{min-height:0;padding-top:0;padding-bottom:0}
+  .hero-title{font-size:min(7.4vw,34px)}
+  .hero-docs,.hero-contact{position:static;margin:0 var(--side);text-align:left}
+  .hero-docs{margin-top:var(--s-5);justify-content:flex-start}
+  .hero-contact{margin-top:var(--s-3)}
+  .process{display:none}                     /* the three paragraphs above already say it; the wide diagram doesn't read on a phone */
+  .meta-row{flex-wrap:wrap}
+  .hero-contact{font-size:14px}
+  .hero-docs{gap:var(--s-2)}
+  .hero-doc{padding:7px var(--s-3);font-size:13px;gap:var(--s-2)}
+  .doc.soon::after{font-size:12px;padding:1px 6px}
+  .hero-docs{order:1}
+  .hero-contact{order:2}
+  .profile{flex-direction:column;text-align:center;gap:var(--s-4)}
+  .facts,.pillars,.cards,.archive,.summary,.figs,.others{grid-template-columns:1fr}
+  .arc{grid-template-columns:88px 1fr auto}
+  .facts li{grid-template-columns:1fr;gap:2px}
+  .facts>:nth-child(n){grid-column:auto;grid-row:auto}   /* phone: back to one column in source order */
+  /* phone: shorter blocks instead of one long stack; text sizes stay */
+  .cs-hero{padding-bottom:var(--s-6)}
+  .cs-meta{grid-template-columns:1fr 1fr;gap:var(--s-4);margin-top:0}
+  .cs-meta div:nth-child(n+3){grid-column:1/-1}
+  .cs-meta dd.tags{gap:var(--s-1)}
+  .cs-meta dd.tags i{font-size:13px;padding:2px var(--s-2)}
+  .cs-meta dd.list{gap:var(--s-1)}
+  .cs-meta div{padding-top:var(--s-3)}
+  .summary{gap:var(--s-3);margin-top:var(--s-6)}
+  .summary div{display:grid;grid-template-columns:72px 1fr;gap:var(--s-3);align-items:baseline;padding:var(--s-4)}
+  .summary b{margin-bottom:0}
+  .summary span{font-size:16px}
+  .stat-row{gap:var(--s-3)}
+  .stat{flex:0 0 calc((100% - var(--s-3)) / 2);min-width:0;padding:var(--s-4)}
+  .stat b{font-size:34px}
+  .stat span{min-height:2.9em}   /* two lines kept, so every card is the same height */
+  .node{width:22px;height:22px}
+  .node.lg{width:44px;height:44px}
+  .next .node.lg{width:32px;height:32px}
+  .br-pc{display:none}
+  /* phone-first, not a shrunk PC: thinner rail gutter, tighter section rhythm, full-width tap targets */
+  :root{--gutter:var(--side);--sec-y:var(--s-8);--sec-y-lg:calc(var(--s-7)*2)}
+  /* phone: no left rail — the column gets the full width, even margins on both sides */
+  .rail,.sec-head>.node{display:none}
+  /* cover: title up top, steps in the middle, buttons + contact at the bottom (fills the tall phone screen) */
+  .hero{justify-content:space-between;padding:calc(64px + var(--s-6)) 0 var(--s-7)}
+  .hero .wrap{flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:space-evenly;gap:var(--s-6)}
+  .hero-steps{height:min(34vh,260px)}
+  /* card label + period stay on one line at 360px */
+  .pill{font-size:12px;padding:var(--s-1) var(--s-3)}
+  .period{font-size:12px}
+  .sec-head{margin-bottom:var(--s-6)}
+  .kicker{margin-bottom:var(--s-3);font-size:15px}
+  .h1{font-size:clamp(26px,7.4vw,30px)}
+  .lead{font-size:16px;margin-top:var(--s-4)}
+  .end{padding-bottom:var(--s-8)}
+  .end .node-wrap{margin-bottom:var(--s-6)}
+  /* project cards: roomier text column (hover effects exist only on mouse screens, see @media (hover:hover)) */
+  .card .body{padding:var(--s-5) var(--s-5) var(--s-5)}
+  .card h3{font-size:24px}
+  .mini li{grid-template-columns:64px 1fr;gap:var(--s-2)}
+  .cards{gap:var(--s-5)}
+  /* phone: a card shows picture, title, one line; role, awards and Why-Decide-Validate fold out with "자세히 보기" */
+  .card .detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+  .card .detail>div{overflow:hidden;min-height:0}
+  .card.open .detail{grid-template-rows:1fr}
+  .card .meta-row{margin-bottom:var(--s-3)}
+  .card .peek{display:flex;align-items:center;justify-content:space-between;margin-top:var(--s-4);padding-top:var(--s-3);border-top:1px solid var(--rule);font-size:15px;font-weight:600;color:var(--blue)}
+  .card .peek::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .3s var(--ease)}
+  .card.open .peek::after{transform:translateY(2px) rotate(-135deg)}
+  .card.open .peek{margin-top:var(--s-4)}
+  .card .detail .role{margin-top:var(--s-4)}
+  .card .mini{padding-top:var(--s-4)}
+  .card .award + .mini{margin-top:var(--s-4)}
+  .card .more{margin-top:var(--s-4)}
+  /* About facts: tighter rhythm for a phone column */
+  /* groups clearly apart (48), each item its own block (16 above/below, 4 between date · text · note) */
+  .facts{gap:var(--s-7);margin-top:var(--s-7)}
+  .facts h3{font-size:17px;margin-bottom:var(--s-3);color:var(--blue)}
+  .facts li{gap:var(--s-1);padding:var(--s-4) 0;font-size:15px;line-height:1.55;letter-spacing:-.025em}
+  .pillars{gap:var(--s-6);margin-top:var(--s-6)}
+  .pillar{padding-top:var(--s-4)}
+  .pillar h3{margin-bottom:var(--s-2)}
+  .facts li time{font-size:13px;letter-spacing:0}
+  .facts li small{margin-top:2px;font-size:12px;line-height:1.45;letter-spacing:-.015em}
+  .facts .skills li{grid-template-columns:64px 1fr;gap:var(--s-3);align-items:baseline}
+  /* About lists fold on phones: tap a heading to open its list (line.js) */
+  .facts{gap:0}
+  .facts h3{margin:0}
+  .fact-toggle{display:flex;align-items:center;gap:var(--s-2);width:100%;min-height:56px;border-top:1px solid var(--rule);cursor:pointer}
+  .fact-toggle small{display:inline;color:var(--ink-3);font-size:13px;font-weight:600}
+  .fact-toggle::after{content:"▾";margin-left:auto;transition:transform .2s var(--ease)}
+  .facts>.open .fact-toggle::after{transform:rotate(180deg)}
+  /* folding slides: the height goes between 0 and the list's own height (line.js sets --h), the rows fade in with it */
+  .facts>div>ul{height:var(--h,0px);overflow:hidden;opacity:0;visibility:hidden;margin-bottom:0;
+    transition:height .4s var(--ease),margin-bottom .4s var(--ease),opacity .3s var(--ease),visibility 0s linear .4s}
+  .facts>div.open>ul{opacity:1;visibility:visible;margin-bottom:var(--s-4);transition:height .4s var(--ease),margin-bottom .4s var(--ease),opacity .3s var(--ease) .08s,visibility 0s}
+  .facts>div>ul>li:first-child{border-top:0}   /* no line right under the heading */
+  .facts>div:last-child{border-bottom:1px solid var(--rule)}
+  /* archive: a small square picture on the left, title · period · text on the right */
+  .arc{grid-template-columns:64px 1fr;gap:0 var(--s-4);padding:var(--s-5) 0}
+  .arc .arc-thumb{grid-column:1;grid-row:1/span 5}
+  .arc .period{grid-column:2;align-self:start;order:-1}
+  .arc h3,.arc p,.arc .tags{grid-column:2}
+  /* period 16 + title 24 + one line of text 24 = the picture's 64px: the three lines sit exactly beside it */
+  .arc .period{line-height:16px}
+  .arc h3,.arc p{line-height:24px}
+  .arc .tags{margin-top:var(--s-2)}
+  /* contact: one button per row, full width */
+  .contact-links{flex-direction:column;align-items:stretch;margin-top:var(--s-6)}
+  .contact-links .btn{justify-content:center}
+  .has-dl-all > :not(.dl-all){display:none}
+  .has-dl-all > .dl-all{display:block;flex:1 1 100%;width:100%}
+  .dl-all > summary{display:flex;justify-content:center;width:100%}
+  .dl-all > summary::after,.dl-all[open] > summary{color:var(--on-blue)}
+  .dl-all .menu{left:0;right:0;width:auto;min-width:0;max-width:none}
+  .profile img{width:104px;height:104px}
+  /* case pages */
+  .cs-hero{padding-top:calc(64px + var(--s-5))}
+  .back{margin-bottom:var(--s-5)}
+  .cs-cover{margin-top:var(--s-6)}
+  .statement{font-size:clamp(22px,6.6vw,26px);text-wrap:balance}
+  .statement br{display:none}   /* desktop line breaks leave one-word lines on a phone: let it wrap evenly */
+  .figs{gap:var(--s-4);margin-top:var(--s-6)}
+  .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose{margin-top:var(--s-7)}
+  .cs-sec .figs.tight{margin-top:var(--s-4)}
+  .cs-sec .prose{margin-top:var(--s-5)}
+  .cs-sec{padding-bottom:var(--s-7)}   /* phones: keep the gap between sections modest */
+  .others{gap:var(--s-4)}
+}
+/* phone held sideways: a low window, so the title is sized by height and the buttons sit lower, never on top of it */
+@media (min-width:761px) and (max-height:500px){
+  .hero .wrap{padding-bottom:var(--s-7)}
+  .hero-title{font-size:clamp(28px,9vh,44px)}
+  .hero-docs{bottom:var(--s-7)}
+  .hero-contact{bottom:var(--s-4)}
+  .hero-steps{height:58vh;margin-top:var(--s-6)}   /* stays under the top bar */
+}
+/* a small phone held sideways keeps the stacked layout: give Why-Decide-Validate room so the labels do not collide */
+@media (max-width:760px) and (max-height:500px){.hero-steps{height:220px}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .hero-title span,.js .rv{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+
+
+
+/* ============ Projects: horizontal line, one project opened at a time ============ */
+.steps{display:none}
+@media (min-width:900px) and (min-height:560px){
+  .proj{height:467vh;padding:0} /* 3 projects + overview, about 92vh of scroll each */
+  .has-morph .proj{height:717vh} /* + intro: line finishes turning (150vh), projects slide in (100vh) — see TURN/SLIDE in line.js */
+  .has-morph .steps::after{content:"";position:absolute;left:-100vw;right:-100vw;top:-1px;height:var(--below,100vh);background:var(--bg-2);z-index:-1} /* the hero's gray, turned, now under the bar */
+  .morphing .steps::after{visibility:hidden}
+  .has-morph #projects .sec-head,.has-morph #projects .steps,.has-morph #projects .cards{transform:translateX(calc((1 - var(--slide,1))*100vw))}
+  .has-morph #projects .sec-head,.has-morph #projects .steps,.has-morph #projects .cards{will-change:transform}   /* own layers while sliding in: no repaint flash on arrival */
+  .proj-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:flex-start;padding-top:calc(64px + 5vh)} /* top-anchored: opening a card must not shift the heading */
+  .proj .rail{display:none}
+  .proj .wrap{max-width:none;padding-left:var(--gutter);padding-right:var(--gutter)}   /* no rail here: the same fixed margin (--gutter) on both sides at every screen width, not centered in --maxw */
+  .proj .sec-head{margin-bottom:var(--s-7)}   /* title ↔ project circles: room to breathe (was 20px) */
+  .proj .kicker{margin-bottom:12px}
+  .proj .h1{font-size:clamp(26px,2.6vw,40px)}
+  .steps{display:flex;position:relative;margin-bottom:24px} /* one blue line; the current project is the filled node */
+  .steps::before{content:"";position:absolute;left:-50vw;right:calc(100% - var(--fill,16.667%));top:-2px;height:2px;background:var(--blue);transition:right .7s var(--ease)} /* in from off-screen, up to the current circle */
+  .step{flex:1;position:relative;background:none;border:0;font:inherit;font-size:15px;font-weight:600;color:var(--ink-3);padding:var(--s-5) 0 0;cursor:pointer;transition:color .4s}
+  .step .node{left:50%;top:-1px;width:18px;height:18px}
+  .step.on{color:var(--ink-2)}.step.current{color:var(--blue)}
+  /* one project at a time: picture on one side, its short story on the other; the next slides in from the right */
+  .proj .cards{display:grid;grid-template-columns:1fr}
+  #projects .card{grid-area:1/1;display:grid;grid-template-columns:1.25fr 1fr;align-items:center;opacity:0;transform:translateX(64px);pointer-events:none;
+    transition:opacity .5s var(--ease),transform .7s var(--ease),box-shadow .4s var(--ease)}
+  #projects .card.past{transform:translateX(-64px)}
+  #projects .card.shown,#projects .card.shown:hover{opacity:1;transform:none;pointer-events:auto}
+  /* the white panel stays put; only the picture and the words change (no see-through crossfade) */
+  #projects .cards:not(.overview){background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1)}
+  #projects .cards:not(.overview) .card{background:none;box-shadow:none;transform:none;transition:opacity .22s var(--ease)}
+  #projects .cards:not(.overview) .card.shown{opacity:1;transition:opacity .45s var(--ease) .24s}   /* the old one is gone before the new one comes in */
+  #projects .cards:not(.overview) .card>.thumb,#projects .cards:not(.overview) .card>.body{transform:translateX(28px);transition:transform .7s var(--ease) .2s}
+  #projects .cards:not(.overview) .card.past>.thumb,#projects .cards:not(.overview) .card.past>.body{transform:translateX(-28px);transition-delay:0s}
+  #projects .cards:not(.overview) .card.shown>.thumb,#projects .cards:not(.overview) .card.shown>.body{transform:none}
+  #projects .cards:not(.overview) .card .detail{grid-template-rows:1fr}   /* space always kept: the white panel = tallest project, its height never changes; only the words fade in */
+  .proj .card .thumb{aspect-ratio:16/9;height:auto;max-height:calc(var(--avail,100vh) - 56px);min-width:0;align-self:center;margin:clamp(var(--s-4),1.6vw,var(--s-5));margin-right:0;border-radius:var(--radius-sm)} /* whole picture, uncropped, framed in its half */
+  .proj .card .body{padding:clamp(24px,3vw,44px)}
+  .proj .card h3{font-size:clamp(26px,2.2vw,34px)}
+  .proj .br-pc{display:none}
+  /* overview: after the last project the line runs on and all three sit side by side */
+  #projects .cards.overview{grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
+  #projects .cards.overview .card{grid-area:auto;display:flex;flex-direction:column;align-items:stretch;opacity:1;transform:none;pointer-events:auto;animation:ov-in .7s var(--ease) both}
+  #projects .cards.overview .card:nth-child(2){animation-delay:.08s}
+  #projects .cards.overview .card:nth-child(3){animation-delay:.16s}
+  #projects .cards.overview .card .thumb{margin:0;border-radius:0;align-self:auto}
+  #projects .cards.overview .card .detail{grid-template-rows:1fr;opacity:1}
+  #projects .cards.overview .card .award{display:none}
+  #projects .cards.overview .card .role,#projects .cards.overview .card .mini{display:none}
+  #projects .cards.overview .card .ov{display:grid;gap:var(--s-3);margin-top:var(--s-4);padding-top:var(--s-4);border-top:1px solid var(--rule)}
+  #projects .cards.overview .card .ov dt{font-size:13px;font-weight:600;color:var(--blue);margin-bottom:2px}
+  #projects .cards.overview .card .ov dd{font-size:15px;line-height:1.55;color:var(--ink-2)}   /* overview: picture, title, role and the why-decide-validate line, compact */
+  /* --avail = the height left under the circles (set by line.js from the real window): a short window trims the pictures, so the cards always end 24px above the bottom edge */
+  #projects .cards.overview{max-height:var(--avail,none);grid-template-rows:minmax(0,1fr)}
+  #projects .cards.overview .card{min-height:0}
+  #projects .cards.overview .card .body{flex:none}
+  #projects .cards.overview .card .thumb{aspect-ratio:1077/602;width:100%;flex:0 1 auto;min-height:96px;max-height:var(--ov-th,none)}   /* the pictures' own shape; on a short window all three are trimmed from the bottom by the same amount (--ov-th, set by line.js) */
+  #projects .cards.overview .card .body{padding:var(--s-4) var(--s-5) var(--s-5)}
+  #projects .cards.overview .card .meta-row{margin-bottom:var(--s-4)}
+  #projects .cards.overview .card h3{font-size:20px}
+  #projects .cards.overview .card .sub{font-size:15px;margin-top:2px}
+  #projects .cards.overview .card .role{margin-top:8px;font-size:14px}
+  #projects .cards.overview .card .mini{margin-top:12px;padding-top:12px}
+  #projects .cards.overview .card .mini li{padding:2px 0 2px 22px;font-size:14px;grid-template-columns:72px 1fr}
+  #projects .cards.overview .card .mini li{--dot:8px}
+  #projects .cards.overview .card .more{display:none}   /* the whole card is the link; no extra label */
+  @keyframes ov-in{from{opacity:0;transform:translateY(28px)}}
+  .proj .detail{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .7s var(--ease),opacity .5s}
+  .proj .detail>div{overflow:hidden;min-height:0}
+  .proj .card.active .detail{grid-template-rows:1fr;opacity:1}
+}
+
+/* narrow overview cards: the date goes under the label, the same in all three */
+@media (min-width:900px) and (max-width:1180px){
+  #projects .cards.overview .card .meta-row{flex-direction:column;align-items:flex-start;gap:var(--s-1)}
+}
+/* very short windows: tighten the overview text so the two-line headline still fits */
+@media (min-width:900px) and (min-height:560px) and (max-height:640px){
+  #projects .cards.overview .card .thumb{min-height:48px}   /* give the words room first */
+  #projects .cards.overview .card .body{padding:var(--s-3) var(--s-4)}
+  #projects .cards.overview .card .meta-row{margin-bottom:var(--s-2)}
+  #projects .cards.overview .card h3{font-size:18px}
+  #projects .cards.overview .card .sub{font-size:14px;line-height:1.45}
+  #projects .cards.overview .card .ov{gap:var(--s-2);margin-top:var(--s-2);padding-top:var(--s-2)}
+  #projects .cards.overview .card .ov dd{font-size:14px;line-height:1.4}
+}
+@media (min-width:900px) and (min-height:560px) and (max-height:940px){
+  /* short laptop screens: smaller thumbnails; awards stay on the case-study page */
+  .proj-pin{padding-top:calc(64px + 2vh)}
+  .proj .kicker{margin-bottom:var(--s-2)}
+}
+@media (min-width:900px) and (min-height:560px) and (max-height:820px){
+  /* short laptop screens (e.g. 1366×657, 1536×730, 1280×609): everything a notch tighter so a project fits on one screen */
+  .proj-pin{padding-top:calc(64px + 1vh)}
+  .proj .kicker{margin-bottom:2px}
+  .proj .h1{font-size:24px}
+  .proj .sec-head{margin-bottom:var(--s-7)}   /* same gap as tall screens: the card still fits (checked 1280×609, 1366×657) */
+  .steps{margin-bottom:var(--s-3)}
+  .step{padding-top:var(--s-3);font-size:14px}
+  .proj .card .thumb{max-height:calc(var(--avail,100vh) - 24px);margin:var(--s-3) 0 var(--s-3) var(--s-3)}
+  .proj .card .body{padding:16px 24px}
+  .proj .card h3{font-size:24px}
+  .proj .award{display:none}
+  .proj .card .meta-row{margin-bottom:var(--s-3)}
+  .proj .mini{padding-top:var(--s-3)}
+  .proj .card .award + .mini{margin-top:var(--s-3)}
+  .proj .mini li{padding:2px 0 2px var(--s-5);font-size:14px}
+  .proj .card .more{margin-top:12px}
+  #projects .cards.overview .card .mini{display:none}
+}
+
+/* ============ TRIAL: fading trail (to undo: remove class="trail" from <html> in the 4 pages, or delete this block) ============
+   the line is strongest where it is moving now (its tip) and grows lighter toward where it has already been */
+html.trail{--trail-faint:color-mix(in srgb,var(--blue) 30%,transparent)}   /* lightest part: 30% */
+html.trail .rail i{background:linear-gradient(to bottom,var(--trail-faint),var(--blue))}               /* vertical: tip at the bottom */
+html.trail .m-line{background:linear-gradient(to right,var(--trail-faint) 30%,var(--blue))}             /* cover → projects turn: tip at the right end */
+html.trail .steps::before{background:linear-gradient(to right,var(--trail-faint) calc(50vw - var(--gutter)),var(--blue))}   /* project line: faint at the screen's left edge, full at the current circle */
+/* contact: ONE line across the screen — faint at the left edge, full blue at the far right; the circle doesn't split it.
+   left part ends at --tip (full while it is still coming in, lighter once the line runs on), right part carries on from there */
+html.trail .end-line{background:linear-gradient(to right,var(--trail-faint),color-mix(in srgb,var(--blue) calc(var(--tip,1)*100%),transparent))}
+html.trail .end-out{background:linear-gradient(to right,color-mix(in srgb,var(--blue) calc(var(--tip,1)*100%),transparent),var(--blue))}
+
+/* ============ Click-to-zoom for plain pictures (not card thumbnails) ============ */
+.fig img,.cs-cover img{cursor:zoom-in}
+dialog.zoom{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;overflow:visible}
+dialog.zoom[open]{position:fixed;inset:0;margin:auto;width:fit-content;height:fit-content}   /* the global reset zeroes the UA's auto margins: center it explicitly */
+dialog.zoom .zoom-x{position:fixed;top:var(--s-4);right:var(--s-4);width:40px;height:40px;border-radius:var(--pill);border:1px solid var(--rule);background:var(--surface);color:var(--ink);font-size:22px;font-weight:600;line-height:1;cursor:pointer}
+@media (hover:hover){dialog.zoom .zoom-x:hover{background:var(--bg-2)}}
+dialog.zoom .zoom-box{max-width:94vw;max-height:calc(100vh - 144px);overflow:hidden;border-radius:var(--radius-sm)}
+dialog.zoom img{display:block;max-width:94vw;max-height:calc(100vh - 144px);width:min(94vw,var(--nw,100vw),(100vh - 144px) * var(--ar,1.7778));height:auto;user-select:none}
+dialog.zoom.zoomed .zoom-box{overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+dialog.zoom.zoomed .zoom-box::-webkit-scrollbar{display:none}
+dialog.zoom.zoomed img{max-width:none;max-height:none;cursor:grab}
+dialog.zoom.zoomed.dragging img{cursor:grabbing}
+/* the picture is capped at 100vh - 144px so the zoom control (the same one as the document viewer's) has its own room above it */
+dialog.zoom .zoom-bar{position:fixed;top:var(--s-4);left:50%;transform:translateX(-50%);color:var(--ink)}
+dialog.zoom.zoomed.small img{cursor:default}
+dialog.zoom .zoom-nav{position:fixed;bottom:var(--s-4);left:50%;transform:translateX(-50%);color:var(--ink);white-space:nowrap}   /* looks like .zoom-bar: it is a .pv-zoom too */
+dialog.zoom .zoom-nav[hidden]{display:none}
+.zoom-nav [data-step]{width:36px;font-size:24px;line-height:1}
+.zoom-nav span{min-width:56px;font-size:14px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+dialog.zoom:not(.zoomed) img{touch-action:pan-y pinch-zoom}   /* sideways swipes are ours */
+dialog.zoom:focus{outline:none}
+html{scrollbar-gutter:stable}   /* the scrollbar's room is always kept: the page behind a popup must not shift sideways */
+html:has(dialog[open]){overflow:hidden}
+/* document preview: a popup window inside the screen; its own bar stays. PDF pages are shown one at a time and can be
+   enlarged (−/+) or take the whole screen; spreadsheets are tables with sheet tabs. */
+dialog.pv{border:0;padding:0;border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-cover);width:min(1280px,100vw - 2 * var(--s-5));height:calc(100vh - 2 * var(--s-6));height:calc(100dvh - 2 * var(--s-6));max-width:none;max-height:none;overflow:hidden}
+dialog.pv[open]{position:fixed;inset:0;margin:auto;display:flex;flex-direction:column}
+dialog.zoom::backdrop,dialog.pv::backdrop{background:color-mix(in srgb,var(--ink) 82%,transparent)}   /* the same dimming behind pictures and documents */
+.pv-win{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--surface)}
+.pv-bar{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--rule)}
+.pv-bar h2{margin:0 auto 0 0;min-width:0;font-size:16px;font-weight:700}
+.pv-zoom{position:relative;display:flex;align-items:center;flex:none;border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface)}
+.pv-zoom button{height:38px;border:0;border-radius:var(--pill);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.pv-zoom [data-zoom]{width:36px;font-size:20px;line-height:1}
+.pv-zoom .pv-level{min-width:56px;padding:0;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.pv-full,.pv-x,.pv-tab{height:40px;flex:none;border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+/* icon buttons: round, the name shows on hover */
+.pv-full,.pv-tab,.pv-bar .pv-down{width:40px;padding:0}
+.pv-full,.pv-tab,.pv-bar .pv-down,.pv-nav button{display:inline-flex;align-items:center;justify-content:center}
+.pv-bar svg,.pv-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv-full .off,.pv-full[aria-pressed="true"] .on{display:none}.pv-full[aria-pressed="true"] .off{display:inline}
+.pv-tab{text-decoration:none}.pv-tab[hidden]{display:none}
+.pv-x{width:40px;font-size:22px;line-height:1}
+.pv-bar .pv-down{height:40px;flex:none}
+@media (hover:hover){.pv-tab:hover,.pv-full:hover,.pv-x:hover,.pv-zoom button:not(:disabled):hover{background:var(--bg-2)}}
+.pv-zoom button:disabled{opacity:.35;cursor:default}
+.pv-levels{position:absolute;top:calc(100% + var(--s-1));left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;padding:var(--s-1);min-width:96px;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--surface);box-shadow:var(--shadow-2)}
+.pv-levels[hidden]{display:none}
+.pv-zoom .pv-levels button{flex:none;height:32px;width:100%;font-size:14px;font-weight:600;border-radius:var(--radius-sm)}
+.pv-zoom .pv-levels button[aria-checked="true"]{background:var(--blue);color:var(--on-blue)}
+.pv-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.pv-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--bg-2)}
+.pv-page{position:relative;flex:none;background:var(--surface)}
+.pv-page img{display:block;width:100%;height:100%;object-fit:contain;position:relative}
+.pv-page::before{content:'불러오는 중이에요';position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-3);font-size:14px}   /* under the picture: seen only until it arrives */
+.pv-page:has(.pv-missing)::before{content:none}
+.pv-page a{position:absolute}
+.pv-nav,.pv-tabs{display:none}
+/* one page at a time: the page is as large as fits the stage (100%), times the chosen zoom */
+dialog.pv.slide{height:fit-content;width:min(1200px,100vw - 2 * var(--s-5),(100vh - 208px) * 16 / 9);width:min(1200px,100vw - 2 * var(--s-5),(100dvh - 208px) * 16 / 9);min-width:min(560px,100vw - 2 * var(--s-3))}
+.pv.slide .pv-win,.pv.slide .pv-body{flex:none}
+.pv.slide .pv-scroll{flex:none;display:flex;aspect-ratio:16/9;container-type:size;touch-action:pan-y pinch-zoom}   /* a sideways swipe turns the slide, never the browser's history */
+.pv.slide .pv-pages{flex:none;margin:auto}
+.pv.slide .pv-page{width:calc(min(100cqw,100cqh * 16 / 9) * var(--z,1));aspect-ratio:16/9}
+.pv.slide.zoomed .pv-scroll{touch-action:auto;cursor:grab}
+.pv.slide.zoomed .pv-scroll.dragging{cursor:grabbing}
+.pv.slide .pv-scroll{scrollbar-width:none}   /* enlarged: move by dragging, wheel or finger, no bars over the page */
+.pv.slide .pv-scroll::-webkit-scrollbar{display:none}
+dialog.pv.slide.paper{width:min(640px,100vw - 2 * var(--s-5))}
+.pv.slide.paper .pv-scroll{aspect-ratio:auto;height:min(100vh - 208px,(min(640px,100vw - 48px)) * 1.414);height:min(100dvh - 208px,(min(640px,100vw - 48px)) * 1.414);padding:var(--s-3)}
+.pv.slide.paper .pv-page{width:calc(min(100cqw,100cqh * 1588 / 2244) * var(--z,1));aspect-ratio:1588/2244;box-shadow:var(--shadow-2)}
+@media (min-width:761px) and (orientation:landscape){   /* upright pages get a window as wide as the slides', so 200% fits without moving sideways */
+  dialog.pv.slide.paper{width:min(1600px,100vw - 2 * var(--s-5),(100vh - 208px) * 16 / 9);width:min(1600px,100vw - 2 * var(--s-5),(100dvh - 208px) * 16 / 9);min-width:min(640px,100vw - 2 * var(--s-5))}
+  .pv.slide.paper .pv-scroll{height:min(100vh - 208px,(min(1600px,100vw - 48px) - 40px) * .7 + 24px);height:min(100dvh - 208px,(min(1600px,100vw - 48px) - 40px) * .7 + 24px)}
+}
+.pv.slide .pv-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s-2) var(--s-4);padding:var(--s-2) var(--s-4) var(--s-3);border-top:1px solid var(--rule)}
+.pv-range{flex:1 1 100%;accent-color:var(--blue);cursor:pointer}
+.pv.paper .pv-range{display:none}
+.pv-nav button{width:40px;height:40px;padding:0;border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pv-count{min-width:9ch;text-align:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.pv [data-go]:disabled{opacity:.35;cursor:default}
+@media (hover:hover){.pv-nav button:not(:disabled):hover{background:var(--bg-2)}}
+/* spreadsheets: the same window, a table that scrolls both ways and the sheet tabs under it */
+.pv.sheet .pv-scroll{background:var(--surface)}
+.pv.sheet .pv-pages{width:max-content;min-width:100%;padding:var(--s-3)}
+.pv.sheet .pv-pages table{zoom:var(--z,1)}
+.pv.sheet.zoomed .pv-scroll{cursor:grab}
+.pv.sheet.zoomed .pv-scroll.dragging{cursor:grabbing}
+/* a table on the whole screen keeps its bar and sheet tabs in place (floating ones would cover cells) */
+dialog.pv.sheet.full{width:100vw;height:100vh;height:100dvh;border-radius:0}
+.pv.sheet.full .pv-bar{justify-content:center}
+html:has(dialog.pv.full){scrollbar-gutter:auto}   /* the whole screen: no strip kept free for the page's scrollbar */
+.pv.sheet .pv-tabs{display:flex;flex:none;gap:var(--s-1);overflow-x:auto;padding:var(--s-2) var(--s-3);border-top:1px solid var(--rule)}
+.pv-tabs button{flex:none;height:36px;padding:0 var(--s-4);border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface);color:var(--ink-2);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pv-tabs button[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.pv-pages table{border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.45;color:var(--ink)}
+.pv-pages td{border:1px solid var(--rule);padding:var(--s-1) var(--s-2);vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}
+.pv-pages td.o{white-space:nowrap;overflow-wrap:normal}
+.pv.sheet .pv-pages table.cover{width:min(560px,100vw - 80px);margin:0 auto}
+.pv-pages table.cover td{border:0;word-break:keep-all}
+dialog.pv,button,summary,.btn,.hero-doc,header,.kicker,img{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}   /* pressing fast must not paint things blue */
+picture{display:contents}   /* a phone copy of a cover: the <img> lays out as if it stood alone */
+img{-webkit-user-drag:none}   /* no ghost picture or blue patch when a picture is dragged */
+dialog.pv:focus,.pv-scroll:focus,.pv-scroll:focus-visible,.pv-range:focus-visible{outline:none}   /* no blue frame while turning slides with the keys */
+.pv-missing{display:grid;place-items:center;min-height:160px;height:100%;margin:0;padding:var(--s-5);text-align:center;color:var(--ink-3);font-size:14px}
+@media (max-width:600px){
+  dialog.pv{width:calc(100vw - 2 * var(--s-3));height:calc(100vh - 2 * var(--s-5));height:calc(100dvh - 2 * var(--s-5));border-radius:var(--radius-md)}
+  .pv-bar{flex-wrap:wrap;justify-content:flex-end;padding:var(--s-2) var(--s-3)}
+  .pv-bar h2{flex:1 1 calc(100% - 52px);margin:0;line-height:1.3;font-size:14px}
+  .pv-bar .pv-x{order:-1}
+  .pv-bar h2{order:-2}
+  dialog.pv.slide,dialog.pv.slide.paper{width:calc(100vw - 2 * var(--s-3));height:fit-content}
+  .pv.slide.paper .pv-scroll{height:min(100vh - 256px,(100vw - 24px) * 1.414);height:min(100dvh - 256px,(100vw - 24px) * 1.414)}
+}
+/* low window (a phone held sideways): the popup fills the height and the page fits between the two bars */
+@media (max-height:520px){
+  dialog.pv.slide,dialog.pv.slide.paper{width:min(1200px,100vw - 2 * var(--s-4));min-width:0;height:calc(100vh - 2 * var(--s-2));height:calc(100dvh - 2 * var(--s-2))}
+  .pv.slide .pv-win,.pv.slide .pv-body{flex:1;min-height:0}
+  .pv.slide .pv-scroll,.pv.slide.paper .pv-scroll{flex:1;min-height:0;aspect-ratio:auto;height:auto}
+  .pv-bar{padding:var(--s-1) var(--s-3)}
+  .pv.slide .pv-nav{padding:var(--s-1) var(--s-3)}
+  .pv-range{display:none}
+}
+/* whole screen: only the page, large. The controls float over it and fade while nothing moves. Esc or "축소" goes back. */
+dialog.pv.slide.full,dialog.pv.slide.paper.full{width:100vw;min-width:0;height:100vh;height:100dvh;border-radius:0;background:var(--ink)}
+.pv.slide.full .pv-win,.pv.slide.full .pv-body{flex:1;background:var(--ink)}
+.pv.slide.full .pv-body{position:absolute;inset:0}
+.pv.slide.full .pv-scroll,.pv.slide.paper.full .pv-scroll{flex:1;aspect-ratio:auto;height:auto;padding:0;background:var(--ink)}
+.pv.slide.full .pv-bar,.pv.slide.full .pv-nav{position:absolute;z-index:3;left:50%;transform:translateX(-50%);flex-wrap:nowrap;border:0;border-radius:var(--pill);background:var(--surface);box-shadow:var(--shadow-2);white-space:nowrap;transition:opacity .25s}
+.pv.slide.full .pv-bar{top:var(--s-3);padding:var(--s-1) var(--s-2)}
+.pv.slide.full .pv-nav{bottom:var(--s-3);padding:var(--s-1) var(--s-2);gap:var(--s-2)}
+.pv.full .pv-bar h2,.pv.full .pv-tab,.pv.full .pv-down,.pv.full .pv-x,.pv.full .pv-range{display:none}
+.pv.slide.full.idle .pv-bar,.pv.slide.full.idle .pv-nav{opacity:0;pointer-events:none}
+.pv.slide.full.idle .pv-scroll{cursor:none}
+
+/* ============ Laptops (short screens): list rows a notch tighter so Archive fits one screen ============ */
+@media (min-width:900px) and (max-height:820px){
+  .arc{padding:var(--s-3) var(--s-1)}
+}
+
+/* ============ Fit the screen (PC): the next section never peeks in at the bottom, and a slide is never taller than the window ============ */
+@media (min-width:900px) and (min-height:560px){
+  main > .sec:not(.proj),main > .cs-sec{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
+  .cs-sec .figs.one .fig.slide{width:100%;max-width:calc((100vh - 160px) * 16 / 9);margin-inline:auto}
+}
+@media (min-width:900px) and (min-height:560px) and (max-height:820px){   /* laptops: tighter gaps so a section's start fits */
+  .sec-head{margin-bottom:var(--s-6)}
+  .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose{margin-top:var(--s-6)}
+  .cs-sec .prose{margin-top:var(--s-5)}
+  .statement{font-size:clamp(26px,min(2.8vw,4.6vh),40px)}
+}
+
+/* 404: wrong address */
+.lost{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:var(--s-5)}
+.lost h1{font-size:32px;line-height:1.35;letter-spacing:-.02em}
+.lost p{color:var(--ink-3)}
+.lost div{display:flex;flex-wrap:wrap;gap:var(--s-3)}
+
+/* one hover label for every small button: data-tip (+ data-tip-up above, data-tip-end right aligned).
+   Copy links draw their icon with ::after, so their label is the ::before */
+:where([data-tip]){position:relative}
+[data-tip]:not([data-copy])::after,[data-copy][data-tip]::before{content:attr(data-tip);position:absolute;top:calc(100% + var(--s-2));left:50%;transform:translateX(-50%);z-index:6;padding:var(--s-1) var(--s-2);border-radius:var(--radius-sm);background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;line-height:1.4;letter-spacing:0;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden}
+[data-tip-up]:not([data-copy])::after,[data-copy][data-tip-up]::before{top:auto;bottom:calc(100% + var(--s-2))}
+[data-tip-end]:not([data-copy])::after{left:auto;right:0;transform:none}
+@media (hover:hover){[data-tip]:not([data-copy]):hover::after,[data-copy][data-tip]:hover::before{opacity:1;visibility:visible;transition:opacity .15s var(--ease) .15s}}
+[data-tip]:not([data-copy]):focus-visible::after,[data-copy][data-tip]:focus-visible::before{opacity:1;visibility:visible}
+[aria-expanded="true"][data-tip]::after,.v-more[open]>summary::after,[data-tip]:disabled::after{display:none}
