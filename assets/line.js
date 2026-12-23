@@ -180,10 +180,13 @@ function zoomPicker(pick) {
     const target = phone.matches ? Math.max(0, workGoal) : workGoal;
     workValue += Math.max(-step, Math.min(step, target - workValue));
     if (Math.abs(target - workValue) < .001) workValue = workGoal;
-    if (!phone.matches) workList.style.setProperty('--entry', Math.min(1, 1 + workValue));
+    if (!phone.matches) {
+      workList.style.setProperty('--entry', Math.min(1, 1 + workValue));
+      workList.style.setProperty('--exit', Math.max(0, workValue - (workSteps.length - 1)));
+    }
     workSteps.forEach((node, i) => {
       node.classList.toggle('on', workValue >= i);
-      node.classList.toggle('current', !reduce && i === Math.floor(workValue));
+      node.classList.toggle('current', !reduce && i === Math.min(workSteps.length - 1, Math.floor(workValue)));
       if (i < workSteps.length - 1) node.closest('li').style.setProperty('--progress', Math.max(0, Math.min(1, workValue - i)));
     });
     workFrame = workValue === workGoal ? 0 : requestAnimationFrame(drawWorkFlow);
@@ -193,9 +196,12 @@ function zoomPicker(pick) {
     if (!workSteps.length) return;
     const last = workSteps.length - 1;
     const box = experience.getBoundingClientRect();
-    let next = last;
+    let next = phone.matches ? last : last + 1;
     const first = workSteps[0].getBoundingClientRect();
     if (!phone.matches) {
+      const end = workSteps[last].getBoundingClientRect();
+      const exitWidth = (innerWidth - end.left - end.width / 2 + 1) + 'px';
+      if (workList.style.getPropertyValue('--exit-width') !== exitWidth) workList.style.setProperty('--exit-width', exitWidth);
       const width = (first.left + first.width / 2 + 1) + 'px';
       if (workList.style.getPropertyValue('--entry-width') !== width) workList.style.setProperty('--entry-width', width);
     }
@@ -214,7 +220,7 @@ function zoomPicker(pick) {
       } else {
         const start = innerHeight - y;
         const travel = start + box.top - top.offsetHeight + innerHeight * .12;
-        next = Math.max(-1, Math.min(last, (last + 1) * start / Math.max(1, travel) - 1));
+        next = Math.max(-1, Math.min(last + 1, (last + 1) * start / Math.max(1, travel) - 1));
       }
     }
     if (workGoal === next && !reduce) return;

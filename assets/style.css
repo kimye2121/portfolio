@@ -206,9 +206,10 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
 .work-flow{--axis:50%;--join:var(--s-5);list-style:none;gap:var(--join)}
 @media (min-width:761px){
   .work-flow{text-align:center;text-wrap:balance}
-  .work-flow li:first-child h3::before{
+  .work-flow li:first-child h3::before,.work-flow li:last-child h3::after{
     content:"";position:absolute;right:50%;top:var(--s-4);height:2px;width:var(--entry-width,0);
     background:var(--blue);transform-origin:left;transform:translateY(-50%) scaleX(var(--entry,0));pointer-events:none}
+  .work-flow li:last-child h3::after{right:auto;left:50%;width:var(--exit-width,0);transform:translateY(-50%) scaleX(var(--exit,0))}
 }
 .work-flow .pillar{position:relative;border:0;padding-top:var(--s-7)}
 .work-flow .node{left:var(--axis);top:var(--s-4);display:grid;place-items:center;font-size:15px;line-height:1;color:var(--ink-3)}
