@@ -194,7 +194,7 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
 .process .ln{stroke:var(--blue);stroke-width:1.5;fill:none}
 .process .lb{fill:var(--blue);font-size:21px;font-weight:500;text-anchor:middle}
 
-#experience{display:grid;align-items:center;min-height:calc(100svh - var(--s-8));padding-block:var(--s-8);scroll-margin-top:var(--s-8);background:var(--blue-50)}
+#experience{display:grid;align-items:center;min-height:calc(100svh - var(--s-8));padding-block:var(--s-8);scroll-margin-top:var(--s-8)}
 #experience .wrap{width:100%}
 @media (min-width:761px) and (max-height:700px){
   #experience{padding-block:var(--s-5)}
@@ -204,7 +204,12 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
 }
 /* A connector spans the gap to the next numbered step. */
 .work-flow{--axis:50%;--join:var(--s-5);list-style:none;gap:var(--join)}
-@media (min-width:761px){.work-flow{text-align:center;text-wrap:balance}}
+@media (min-width:761px){
+  .work-flow{text-align:center;text-wrap:balance}
+  .work-flow li:first-child h3::before{
+    content:"";position:absolute;right:50%;top:var(--s-4);height:2px;width:var(--entry-width,0);
+    background:var(--blue);transform-origin:left;transform:translateY(-50%) scaleX(var(--entry,0));pointer-events:none}
+}
 .work-flow .pillar{position:relative;border:0;padding-top:var(--s-7)}
 .work-flow .node{left:var(--axis);top:var(--s-4);display:grid;place-items:center;font-size:15px;line-height:1;color:var(--ink-3)}
 .work-flow .node.on{color:var(--blue)}

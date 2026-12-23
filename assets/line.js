@@ -171,14 +171,16 @@ function zoomPicker(pick) {
   const top = document.querySelector('.top');
   const experience = document.querySelector('#experience');
   const workSteps = [...document.querySelectorAll('.work-flow .node')];
+  const workList = experience?.querySelector('.work-flow');
   // Keep the line and its active number on the same frame, even on fast wheel turns.
   let workGoal = null, workValue = -1, workFrame = 0, workTime = 0;
   function drawWorkFlow(now) {
     const step = Math.max(0, Math.min(50, now - workTime)) / 700;
     workTime = now;
-    const target = Math.max(0, workGoal);
+    const target = phone.matches ? Math.max(0, workGoal) : workGoal;
     workValue += Math.max(-step, Math.min(step, target - workValue));
     if (Math.abs(target - workValue) < .001) workValue = workGoal;
+    if (!phone.matches) workList.style.setProperty('--entry', Math.min(1, 1 + workValue));
     workSteps.forEach((node, i) => {
       node.classList.toggle('on', workValue >= i);
       node.classList.toggle('current', !reduce && i === Math.floor(workValue));
@@ -192,8 +194,12 @@ function zoomPicker(pick) {
     const last = workSteps.length - 1;
     const box = experience.getBoundingClientRect();
     let next = last;
+    const first = workSteps[0].getBoundingClientRect();
+    if (!phone.matches) {
+      const width = (first.left + first.width / 2 + 1) + 'px';
+      if (workList.style.getPropertyValue('--entry-width') !== width) workList.style.setProperty('--entry-width', width);
+    }
     if (!reduce && box.bottom > 0) {
-      const first = workSteps[0].getBoundingClientRect();
       const y = first.top + first.height / 2;
       if (phone.matches) {
         const tip = innerHeight * .62;
@@ -206,15 +212,15 @@ function zoomPicker(pick) {
           prev = end;
         }
       } else {
-        const start = innerHeight * .9 - y;
+        const start = innerHeight - y;
         const travel = start + box.top - top.offsetHeight + innerHeight * .12;
-        next = start < 0 ? -1 : Math.min(last, last * start / Math.max(1, travel));
+        next = Math.max(-1, Math.min(last, (last + 1) * start / Math.max(1, travel) - 1));
       }
     }
     if (workGoal === next && !reduce) return;
     workGoal = next;
     if (reduce || box.top >= innerHeight || box.bottom <= 0) workValue = next;
-    else if (workValue < 0) workValue = 0;
+    else if (phone.matches && workValue < 0) workValue = 0;
     if (!workFrame) {
       workTime = performance.now();
       drawWorkFlow(workTime);
