@@ -168,8 +168,37 @@ function zoomPicker(pick) {
     update();
   }
 
+  const top = document.querySelector('.top');
+  const experience = document.querySelector('#experience');
+  const workSteps = [...document.querySelectorAll('.work-flow .node')];
+  function updateWorkFlow() {
+    if (!workSteps.length) return;
+    const box = experience.getBoundingClientRect();
+    const centers = workSteps.map(node => {
+      const r = node.getBoundingClientRect();
+      return r.top + r.height / 2;
+    });
+    // Finish at the header on desktop. On phones the tip follows the reading position.
+    const start = innerHeight * .9 - centers[0];
+    const travel = Math.max(1, start + box.top - top.offsetHeight);
+    const progress = start / travel * (centers.length - 1);
+    const steps = centers.map((y, i) => {
+      if (reduce) return 1;
+      if (!phone.matches) return progress - i;
+      const distance = innerHeight * .8 - y;
+      return i === centers.length - 1 ? distance : distance / (centers[i + 1] - y);
+    });
+    const current = steps.findLastIndex(p => p >= 0);
+    workSteps.forEach((node, i) => {
+      node.classList.toggle('on', steps[i] >= 0);
+      node.classList.toggle('current', !reduce && i === current);
+      if (i < steps.length - 1) node.closest('li').style.setProperty('--progress', Math.max(0, Math.min(1, steps[i])));
+    });
+  }
+
   function update() {
     const anchor = innerHeight * 0.62;
+    updateWorkFlow();
     const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
     const flow = [];
     // section rails: the blue tip sits where a section's circle rests when its start is in place (just under the header),
@@ -734,7 +763,6 @@ function zoomPicker(pick) {
   frame();
 
   /* ---------- header state + nav highlight + reveal ---------- */
-  const top = document.querySelector('.top');
   const navLinks = [...document.querySelectorAll('.nav a[href^="#"]')];
   const secs = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
   let navRaf = 0;

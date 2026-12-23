@@ -200,10 +200,16 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   #experience{padding-block:var(--s-5)}
   #experience .sec-head{margin-bottom:var(--s-5)}
   #experience .pillars{margin-top:var(--s-5)}
-  #experience .pillar{padding-top:var(--s-3)}
   #experience .h1{font-size:clamp(26px,4.8vh,40px)}
 }
-#experience .pillar{border-color:var(--line-base)}
+/* A connector spans the gap to the next numbered step. */
+.work-flow{--join:var(--s-5);list-style:none;gap:var(--join)}
+.work-flow .pillar{position:relative;border:0;padding-top:var(--s-7)}
+.work-flow .node{left:var(--s-4);top:var(--s-4);display:grid;place-items:center;font-size:15px;line-height:1;color:var(--ink-3)}
+.work-flow .node.on{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.work-flow li:not(:last-child)::before,.work-flow li:not(:last-child)::after{
+  content:"";position:absolute;left:var(--s-4);top:var(--s-4);width:calc(100% + var(--join));height:2px;background:var(--line-base);transform:translateY(-50%)}
+.work-flow li:not(:last-child)::after{background:var(--blue);transform-origin:left;transform:translateY(-50%) scaleX(var(--progress,1))}
 #experience .pillar p,#experience .lead{color:var(--ink-2)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-7);margin-top:var(--sec-y)}
 /* two even columns: education + awards on the left, the long activity list on the right */
@@ -528,8 +534,11 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   .hero-contact{margin-top:var(--s-3)}
   #experience{padding-block:var(--s-5)}
   #experience .sec-head{margin-bottom:var(--s-4)}
-  #experience .pillars{margin-top:var(--s-4);gap:var(--s-4)}
-  #experience .pillar{padding-top:var(--s-3)}
+  #experience .work-flow{--join:var(--s-4);margin-top:var(--s-4);gap:var(--join)}
+  .work-flow .pillar{padding:0 0 0 var(--s-7)}
+  .work-flow li:not(:last-child)::before,.work-flow li:not(:last-child)::after{
+    width:2px;height:calc(100% + var(--join));transform:translateX(-50%)}
+  .work-flow li:not(:last-child)::after{transform-origin:top;transform:translateX(-50%) scaleY(var(--progress,1))}
   .process{display:none}                     /* the three paragraphs above already say it; the wide diagram doesn't read on a phone */
   .meta-row{flex-wrap:wrap}
   .hero-contact{font-size:14px}
