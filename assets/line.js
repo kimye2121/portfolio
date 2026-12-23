@@ -931,7 +931,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
 
 /* Phone: several download buttons in one place → one "자료 다운로드" button that opens the list of them.
    The list is built from the buttons themselves (CSS shows it only on phones and hides the buttons there). */
-document.querySelectorAll('.hero-docs, .contact-links, .cs-links').forEach(box => {
+document.querySelectorAll('.cs-links').forEach(box => {
   const own = [...box.children];
   if (own.length < 2 || !box.querySelector('a[download], a[data-file]')) return;       // one button, or outside links only: leave as is
   const li = [];
@@ -1002,7 +1002,6 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     'kyobo-fo': {"n":28,"wide":1},
     'kyobo-meeting': {"n":3},
     'kyobo-report': {"n":43,"wide":1,"links":[[2,"https://www.segye.com/newsView/20240421508292",38.5,64.94,22.95,1.33]]},
-    'portfolio-summary': {"n":19,"wide":1,"links":[[19,"https://kimye2121.github.io/portfolio/projects/itda.html",6.67,26.67,26.32,26.3],[19,"https://kimye2121.github.io/portfolio/projects/ezl.html",50.62,26.67,26.32,26.3],[19,"https://kimye2121.github.io/portfolio/projects/banksalad.html",6.67,55.19,26.32,26.3],[19,"https://kimye2121.github.io/portfolio/projects/ikea.html",50.62,55.19,26.32,26.3],[19,"https://kimye2121.github.io/portfolio/",69.26,86.91,21.99,3.09]]},
     'resume': {"n":1,"links":[[1,"https://kimye2121.github.io/portfolio/",21.1,24.11,22.26,2.12]]},
     'speechmate-plan': {"n":21,"wide":1},
     'teum-plan': {"n":23,"wide":1},
