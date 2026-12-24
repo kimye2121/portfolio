@@ -190,7 +190,7 @@ function zoomPicker(pick) {
     if (!workSteps.length) return;
     const points = workSteps.map(node => node.getBoundingClientRect());
     const y = points[0].top + points[0].height / 2;
-    if (phone.matches) {
+    if (points[1].top > points[0].top) {
       workMarks = points.map(p => p.top + p.height / 2 - y);
       workLength = workMarks.at(-1);
     } else {
@@ -608,33 +608,36 @@ function zoomPicker(pick) {
   let sPrev = { t: 0, y: 0 }, sCur = { t: 0, y: 0 }, restY = scrollY;
   addEventListener('scroll', () => { const t = performance.now(); sPrev = sCur; sCur = { t, y: scrollY }; if (t - streamLast > 160) restY = scrollY; }, { passive: true });
 
-  // The scrollbar lets go anywhere, also half-way through a turn between two screens: from the cover to About, ride on to
-  // the nearest screen (a single click on the bar's track or arrow goes on to the next screen that way). Only a scroll that no wheel, key, finger or click started counts (those have their own stops), and
-  // 'scrollend' waits until the bar's thumb is released, so nothing pulls against the hand.
-  let inputAt = -1e9, byBar = false, barLast = -1e9, press = null;   // press: where the bar was pressed, and if it was a mere click
-  addEventListener('pointerup', e => { if (press) press.click = Math.abs(e.clientY - press.y) < 4; }, { capture: true, passive: true });
-  ['wheel', 'keydown', 'touchstart', 'touchend', 'pointerdown', 'click'].forEach(type => addEventListener(type, e => {
-    if (type === 'pointerdown' && e.clientX >= document.documentElement.clientWidth) {   // a press on the scrollbar itself: drop any ride, the bar leads
-      glideId++; glideUntil = busyUntil = 0; aim = null; flowStop(); capStop(); document.documentElement.style.scrollBehavior = '';
-      inputAt = -1e9; byBar = true; press = { y: e.clientY, from: scrollY, click: false }; return;
+  // Native scrolling (thumb, track, middle button) can stop between two pages.
+  // Wait for release, then complete the last direction, even after a recent click.
+  let finishTimer = 0, middle = false;
+  const finishPage = () => {
+    if (!proj || !pinned.matches || resizing || fRaf || capRaf || document.querySelector('dialog[open]')) return;
+    const y = scrollY, about = aboutTop(), dir = Math.sign(sCur.y - sPrev.y);
+    if (!dir || about === null || y >= about - 4 || Math.abs(y - sCur.y) > 1) return;
+    if (performance.now() < glideUntil || snapStops().some(o => Math.abs(o.y - y) <= 4)) return;
+    aim = null;
+    if (reduce) snapGlide(pageFrom(y, dir) ?? y);
+    else setOff(dir);
+  };
+  const queueFinish = () => {
+    clearTimeout(finishTimer);
+    finishTimer = setTimeout(finishPage, 100);
+  };
+  addEventListener('pointerdown', e => {
+    if (!proj || !pinned.matches) return;
+    middle = e.button === 1;
+    if (middle || e.clientX >= document.documentElement.clientWidth) {
+      clearTimeout(finishTimer);
+      stopRide();
     }
-    inputAt = performance.now(); byBar = false; press = null;
-  }, { capture: true, passive: true }));
-  addEventListener('resize', () => { inputAt = performance.now(); byBar = false; });
+  }, { capture: true, passive: true });
   addEventListener('scroll', () => {
-    const t = performance.now();
-    if (t - barLast > 200) byBar = t - inputAt > 800 && t >= glideUntil && !fRaf && !capRaf;
-    barLast = t;
+    clearTimeout(finishTimer);
+    if (proj && pinned.matches && (middle || !('onscrollend' in document))) queueFinish();
   }, { passive: true });
   addEventListener('scrollend', () => {
-    if (!byBar || !proj || !pinned.matches || performance.now() < glideUntil || fRaf || capRaf || document.querySelector('dialog[open]')) return;
-    const about = aboutTop(), y = scrollY;
-    if (about === null || y >= about - 4) return;   // About and below is reading: stop anywhere
-    const tops = snapStops().map(o => o.y).filter(t => t <= about).concat(about);
-    let to = tops.reduce((a, b) => Math.abs(b - y) < Math.abs(a - y) ? b : a);
-    if (press && press.click && Math.abs(y - press.from) > 4) to = (y > press.from ? tops.find(t => t > press.from + 12) : tops.findLast(t => t < press.from - 12)) ?? to;
-    byBar = false; press = null;
-    if (Math.abs(to - y) > 12) { aim = null; snapGlide(to); keyRide = glideId; }
+    if (proj && pinned.matches && !fRaf && !capRaf) queueFinish();
   });
 
   // A change of window size (resize, zoom, full screen, another monitor, rotating) keeps you where you were: the page's
@@ -1249,15 +1252,8 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
   const net = navigator.connection || {};
   if (net.saveData) return;
   const slow = /2g|3g/.test(net.effectiveType || '') || net.downlink < 2;   // one at a time there, so the screen being read comes first
-  // once the first pictures are in, fetch the ones further down in page order (three at a time).
-  // Not on 'load': that also waits for every font file, several seconds on a first visit
-  const warm = () => {
-    const q = [...document.querySelectorAll('img[loading="lazy"]')];
-    const next = () => { const im = q.shift(); if (!im) return; im.fetchPriority = 'low'; im.loading = 'eager'; im.decode().then(next, next); };
-    next(); if (!slow) { next(); next(); }
-  };
-  const first = [...document.querySelectorAll('img:not([loading="lazy"])')].map(im => im.decode().catch(() => {}));
-  Promise.race([Promise.all(first), new Promise(r => setTimeout(r, 8000))]).then(warm);
+  // Native lazy loading keeps offscreen figures and hidden tabs out of the first load.
+  if (slow) return;
   // pointing at a case study fetches its page and cover, so it opens at once
   const seen = new Set();
   addEventListener('pointerover', e => {
@@ -1280,11 +1276,15 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     if (!mq.matches) { sec.style.removeProperty('--avail'); cards.style.removeProperty('--ov-th'); return; }
     const avail = Math.max(0, pin.clientHeight - cards.offsetTop - 24);
     sec.style.setProperty('--avail', avail + 'px');
-    // overview: the three pictures get one shared height (the tallest text block decides how much is left for them)
+    // Match row heights before allocating the remaining space to all four covers.
     if (cards.classList.contains('overview')) {
+      const rows = ['.meta-row','h3','.sub','.ov > div:first-child'].map(sel => [...cards.querySelectorAll(sel)]);
+      rows.forEach((_, i) => cards.style.removeProperty('--row-' + i));
+      const heights = rows.map(row => Math.max(...row.map(el => el.offsetHeight)));
+      heights.forEach((h, i) => cards.style.setProperty('--row-' + i, h + 'px'));
       const th = cards.querySelector('.thumb'), bodies = [...cards.querySelectorAll('.body')];
       const body = Math.max(...bodies.map(b => b.offsetHeight)), natural = th.offsetWidth * 602 / 1077;
-      cards.style.setProperty('--ov-th', Math.max(96, Math.min(natural, avail - body)) + 'px');
+      cards.style.setProperty('--ov-th', Math.max(0, Math.min(natural, avail - body)) + 'px');
     } else cards.style.removeProperty('--ov-th');
   };
   fit(); addEventListener('resize', fit, { passive: true });
