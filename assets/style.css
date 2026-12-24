@@ -213,8 +213,9 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
 .work-flow .node.current{color:var(--on-blue)}
 .work-flow h3{transition:color .35s var(--ease)}
 .work-flow h3:has(.current){color:var(--blue)}
-.work-flow li:not(:last-child)::before{
+.work-flow li::before{
   content:"";position:absolute;left:var(--axis);top:var(--s-4);width:calc(100% + var(--join));height:2px;background:var(--line-base);transform:translateY(-50%)}
+.work-flow li:last-child::before{width:100vw}
 #experience .pillar p,#experience .lead{color:var(--ink-2)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-7);margin-top:var(--sec-y)}
 /* two even columns: education + awards on the left, the long activity list on the right */
@@ -542,6 +543,7 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   .work-flow .node{font-size:13px}
   #experience .work-flow{--axis:var(--s-4);--join:var(--s-4);margin-top:var(--s-4);gap:var(--join)}
   .work-flow .pillar{padding:0 0 0 var(--s-7)}
+  .work-flow li:last-child::before{content:none}
   .work-flow li:not(:last-child)::before{
     width:2px;height:calc(100% + var(--join));transform:translateX(-50%)}
   .work-flow::after{left:var(--axis);width:2px;height:var(--reach,0);transform:translateX(-50%);
