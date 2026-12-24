@@ -460,7 +460,7 @@ window.teumBalance = function(root){
     var show = function(){
       revealPanel.classList.add('agreeing');
       fitStageAgreement();
-      stageAgreementFrame.contentWindow.postMessage({ source:'teum-parent', type:'agreement-start' }, '*'); // 시연 시작 (?wait=1)
+      stageAgreementFrame.contentWindow.postMessage({ source:'teum-parent', type:'agreement-start' }, (location.protocol === 'file:' ? '*' : location.origin)); // 시연 시작 (?wait=1)
       // 임대인(GIVER)·새집은 내가 작성, 임차인(TAKER)은 메이트(임대인)가 써 둔 걸 나는 확인만 한다
       // 첫 말풍선은 폰이 다 올라온 뒤(0.7초)에 - 그 전에 합의서가 신호를 보내 다른 말풍선이 뜨면 say()가 이 예약을 취소한다
       say(null);
@@ -1094,7 +1094,7 @@ window.teumBalance = function(root){
   // iframe이 구분할 수 있게 한다(생략하면 기존 반찬 미션으로 처리됨).
   function requestAlleyRect(step, target, mission){
     if(!appAlleyFrame || !appAlleyFrame.contentWindow) return;
-    appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'request-rect', step:step, target:target, mission:mission }, '*');
+    appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'request-rect', step:step, target:target, mission:mission }, (location.protocol === 'file:' ? '*' : location.origin));
   }
 
   function positionGuideFromIframeRect(rect){
@@ -1191,7 +1191,7 @@ window.teumBalance = function(root){
     if(st.wait) appGuideBubble.classList.remove('show');
     clearInterval(alleyRectTimer);
     // 앱에 지금 단계를 알린다 - 보여주기면 대상에 점선 테두리(누르기 잠금), 누르기면 대상만 빛나며 눌린다
-    if(appAlleyFrame && appAlleyFrame.contentWindow) appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'guide-phase', phase:st.kind, target:st.target }, '*');
+    if(appAlleyFrame && appAlleyFrame.contentWindow) appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'guide-phase', phase:st.kind, target:st.target }, (location.protocol === 'file:' ? '*' : location.origin));
     var mission = ALLEY_GUIDE[key].mission;
     var ask = function(){
       if(!alleyGuide) return;
@@ -1206,7 +1206,7 @@ window.teumBalance = function(root){
     if(!alleyGuide || alleyGuide.shown) return;
     alleyGuide.shown = true;
     // app_1은 이 신호를 받아야 테두리를 띄운다 - 시트가 올라오는 동안엔 눌러도 안 넘어가므로 테두리도 늦게
-    if(appAlleyFrame && appAlleyFrame.contentWindow) appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'guide-reveal' }, '*');
+    if(appAlleyFrame && appAlleyFrame.contentWindow) appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'guide-reveal' }, (location.protocol === 'file:' ? '*' : location.origin));
     var g = ALLEY_GUIDE[alleyGuide.key];
     appGuideBubble.style.transition = 'opacity .25s ease, transform .25s ease, visibility 0s';
     egShowBubble(g.label, (alleyGuide.step + 1) + ' / ' + (g.steps.length + 1), g.steps[alleyGuide.step].text.replace(/\{m\}/g, mateName() + '님'), true);
@@ -1248,7 +1248,7 @@ window.teumBalance = function(root){
     syncGameLock();
     // 미션이 바뀔 때마다 앱에 알려 지금 미션 카드만 열리게 한다 (냉장고 = 반찬가게만, 세탁물 = 세탁소만)
     if(appAlleyFrame && appAlleyFrame.contentWindow){
-      appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'mission', mission: fridgeMissionActive ? 'fridge' : (laundryMissionActive ? 'laundry' : null) }, '*');
+      appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'mission', mission: fridgeMissionActive ? 'fridge' : (laundryMissionActive ? 'laundry' : null) }, (location.protocol === 'file:' ? '*' : location.origin));
     }
   }
   document.querySelector('.cohabit-right').addEventListener('transitionend', function(e){
@@ -1286,7 +1286,7 @@ window.teumBalance = function(root){
     // 남아있을 수 있으므로, 투어를 시작하기 전에 항상 골목생활 목록 처음 화면으로 되돌린다
     // (안내 팝업이 엉뚱한 화면에서 뜨는 문제 방지 - 다용도실 이동 때와 같은 reset-view 사용).
     if(appAlleyFrame && appAlleyFrame.contentWindow){
-      appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'reset-view' }, '*');
+      appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'reset-view' }, (location.protocol === 'file:' ? '*' : location.origin));
     }
     fridgeMissionActive = true;
     syncHouseOnly();
@@ -1307,7 +1307,7 @@ window.teumBalance = function(root){
     // 냉장고 미션과 마찬가지로, 상태 이상을 누르기 전에 미리 둘러본 상태(상세 페이지가
     // 열려있는 등)를 처음 화면으로 되돌린 뒤에 투어를 시작한다.
     if(appAlleyFrame && appAlleyFrame.contentWindow){
-      appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'reset-view' }, '*');
+      appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'reset-view' }, (location.protocol === 'file:' ? '*' : location.origin));
     }
     laundryMissionActive = true;
     syncHouseOnly();
@@ -1323,13 +1323,14 @@ window.teumBalance = function(root){
   window.addEventListener('kitchen:room-changed-utility', function(){
     appShowScreen('alley');
     if(appAlleyFrame && appAlleyFrame.contentWindow){
-      appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'reset-view' }, '*');
+      appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'reset-view' }, (location.protocol === 'file:' ? '*' : location.origin));
     }
   });
 
   // app_1(iframe) 안에서 일어나는 클릭은 postMessage로 전달받는다 (app_1/index.html의
   // notifyParent() 참고). e.data.source로 우리가 보낸 메시지인지 먼저 확인한다.
   window.addEventListener('message', function(e){
+    if (e.origin !== (location.protocol === 'file:' ? 'null' : location.origin)) return;
     var data = e.data;
     if(!data || data.source !== 'teum-app1' || !appAlleyFrame) return;
     if(e.source !== appAlleyFrame.contentWindow) return;
@@ -1398,6 +1399,7 @@ window.teumBalance = function(root){
   // 게임 설명 팝업(온보딩)을 띄운다 - startCohabitBtn 클릭 시점에는 아직 서명 전이므로
   // 미뤄뒀던 부분.
   window.addEventListener('message', function(e){
+    if (e.origin !== (location.protocol === 'file:' ? 'null' : location.origin)) return;
     var data = e.data;
     if(!data || data.source !== 'teum-agreement' || !appAgreementFrame) return;
     var fromStage = (e.source === stageAgreementFrame.contentWindow); // 금전형: 매칭 화면에서 쓴 합의서
@@ -1444,7 +1446,7 @@ window.teumBalance = function(root){
     appShowScreen(pendingMainScreen);
     // 골목생활로 넘어가는 경우, 항상 지도+목록 맨 위(메인 화면)로 고정해서 보여준다.
     if(pendingMainScreen === 'alley' && appAlleyFrame && appAlleyFrame.contentWindow){
-      appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'reset-view' }, '*');
+      appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'reset-view' }, (location.protocol === 'file:' ? '*' : location.origin));
     }
     if(skipOnboarding){ window.dispatchEvent(new CustomEvent('kitchen:game-start')); return; }
     // 예전 '환영합니다!' 안내 팝업(onboardingOverlay) 대신 메이트가 대화창으로 맞이한다 (부엌 스크립트의 kitchen:welcome).
@@ -1559,7 +1561,7 @@ window.teumBalance = function(root){
   function egSend(msg){
     if(!eg.frame || !eg.frame.contentWindow) return;
     msg.source = 'teum-parent';
-    eg.frame.contentWindow.postMessage(msg, '*');
+    eg.frame.contentWindow.postMessage(msg, (location.protocol === 'file:' ? '*' : location.origin));
   }
   function egCountable(s){ return s.kind === 'click' || s.kind === 'show' || s.kind === 'noti'; }
   function egProgressText(){
@@ -1672,6 +1674,7 @@ window.teumBalance = function(root){
     if(s.kind === 'show' || s.kind === 'note' || s.kind === 'noti') egNext();
   });
   window.addEventListener('message', function(e){
+    if (e.origin !== (location.protocol === 'file:' ? 'null' : location.origin)) return;
     var d = e.data;
     if(!d || d.source !== 'teum-guide' || !eg.active || !eg.frame) return;
     if(e.source !== eg.frame.contentWindow) return;
@@ -1709,7 +1712,7 @@ window.teumBalance = function(root){
     if(appGuideNext.classList.contains('show')){ appGuideNext.click(); return; }
     if(alleyGuide){
       if(alleyGuide.shown && alleyStep().kind === 'click' && appAlleyFrame && appAlleyFrame.contentWindow)
-        appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'press-guide' }, '*');
+        appAlleyFrame.contentWindow.postMessage({ source:'teum-parent', type:'press-guide' }, (location.protocol === 'file:' ? '*' : location.origin));
       return;
     }
     var s = eg.active && eg.steps[eg.idx];
@@ -1869,6 +1872,7 @@ window.teumBalance = function(root){
   // app_3에서 [이번 달 금액 정산 진행하기]를 누르면 오는 신호 - 알림을 띄우고 미션2를 완료한다.
   // 배너는 내 폰에 뜨는 '보냈어요' 확인 알림 (메이트가 받는 알림처럼 보이지 않게). 금전형 showAlleyNoti도 같다
   window.addEventListener('message', function(e){
+    if (e.origin !== (location.protocol === 'file:' ? 'null' : location.origin)) return;
     var data = e.data;
     if(!data || data.source !== 'teum-app3' || !appLivingFrame) return;
     if(e.source !== appLivingFrame.contentWindow) return;

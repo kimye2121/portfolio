@@ -2,6 +2,8 @@
 <html lang="ko" class="trail">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="assets/page-init.js?v=1" data-page="main"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>김예은 | 왜 만드는지에서 출발해 검증으로 끝내는 기획자</title>
 <meta name="description" content="리서치로 문제의 원인을 찾고, 근거로 방향을 정해 사용자에게 검증하는 기획자 김예은의 포트폴리오.">
@@ -11,9 +13,9 @@
 <meta name="theme-color" content="#FCFCFD">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%233064F0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onerror="this.onerror=null;this.href='assets/fonts/pretendard/pretendard.css'">
-<link rel="stylesheet" href="assets/style.css?v=233">
-<script>(function(h){h.classList.add("js","arriving");try{var n=performance.getEntriesByType("navigation")[0],r=sessionStorage.mainPos&&(sessionStorage.mainReturn||(n&&n.type==="back_forward")),p=location.hash==="#projects";if(r)h.dataset.back="1";if(p)h.dataset.to="projects";if(r||p){h.classList.add("restoring");if(location.hash)history.replaceState(history.state,"",location.pathname+location.search);setTimeout(function(){h.classList.remove("restoring","arriving")},2500)}}catch(e){}})(document.documentElement)</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" data-fallback-stylesheet="assets/fonts/pretendard/pretendard.css">
+<link rel="stylesheet" href="assets/style.css?v=236">
+
 </head>
 <body>
 
@@ -59,7 +61,7 @@
     </div>
     <div class="cards">
       <a class="card rv" href="projects/teum.html">
-        <div class="thumb"><picture><source media="(max-width:760px)" srcset="assets/img/teum.phone.webp?v=2"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="assets/img/teum.webp?v=2" width="1920" height="1080" alt="틈 TEUM 앱 대표 이미지"></picture></div>
+        <div class="thumb"><picture><source media="(max-width:760px)" srcset="assets/img/teum.phone.webp?v=2"><!--phone--><img data-cover-fallback src="assets/img/teum.webp?v=2" width="1920" height="1080" alt="틈 TEUM 앱 대표 이미지"></picture></div>
         <div class="body">
           <div class="meta-row"><span class="project-type"><span>신규 서비스 기획</span><span>화면 설계</span><span>테스트</span></span><span class="period">2026.03 – 2026.11</span></div>
           <h3>틈 <small>| TEUM</small></h3>
@@ -72,14 +74,14 @@
             <li><b>Decide</b><span>검증·매칭·관리·예방을 한 흐름으로</span></li>
             <li><b>Validate</b><span>테스트 3종으로 신뢰·흐름·화면 확인</span></li>
           </ul>
-          <dl class="ov"><div><dt>목표</dt><dd>안심하고 동거인을 찾고, 함께 사는 생활까지 이어지게 하기</dd></div><div><dt>결과</dt><dd>체험 전시 설문 40건 모두 ‘기능 이해 도움’ 만점(5점)</dd></div></dl>
+          <dl class="ov"><div><dt>목표</dt><dd>안심하고 동거인을 찾고, 함께 사는 생활까지 이어지게 하기</dd></div><div><dt>결과</dt><dd>전시 체험 직후 설문 40건 모두 ‘기능 이해에 도움’에 5점 응답</dd></div></dl>
           <span class="more">기획 과정 보기</span>
           </div></div>
         </div>
       </a>
 
       <a class="card rv" href="projects/kyobo.html">
-        <div class="thumb"><picture><source media="(max-width:760px)" srcset="assets/img/kyobo.phone.webp"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="assets/img/kyobo.webp" width="1920" height="1080" alt="교보문고 전자도서관 대표 이미지"></picture></div>
+        <div class="thumb"><picture><source media="(max-width:760px)" srcset="assets/img/kyobo.phone.webp"><!--phone--><img data-cover-fallback src="assets/img/kyobo.webp" width="1920" height="1080" alt="교보문고 전자도서관 대표 이미지"></picture></div>
         <div class="body">
           <div class="meta-row"><span class="project-type"><span>서비스 개선</span><span>기획 문서</span><span>화면설계서</span></span><span class="period">2024.09 – 2024.12</span></div>
           <h3>교보문고 전자도서관</h3>
@@ -92,14 +94,14 @@
             <li><b>Decide</b><span>탐색·독서 흐름 재설계</span></li>
             <li><b>Validate</b><span>테스트 케이스 39개 중 홈 22개 작성</span></li>
           </ul>
-          <dl class="ov"><div><dt>목표</dt><dd>책을 쉽게 찾고 다시 읽는 전자도서관으로 리뉴얼하기</dd></div><div><dt>결과</dt><dd>사용성 문제 9개의 개선안과 검수 기준을 문서 7종에 정리</dd></div></dl>
+          <dl class="ov"><div><dt>목표</dt><dd>책을 쉽게 찾고 다시 읽는 전자도서관으로 리뉴얼하기</dd></div><div><dt>결과</dt><dd>팀 문서 7종으로 개선안 정리 · 홈 검수 기준 22개 직접 작성</dd></div></dl>
           <span class="more">기획 과정 보기</span>
           </div></div>
         </div>
       </a>
 
       <a class="card rv" href="projects/ikea.html">
-        <div class="thumb"><picture><source media="(max-width:760px)" srcset="assets/img/ikea.phone.webp?v=4"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" loading="lazy" src="assets/img/ikea.webp?v=4" width="1920" height="1080" alt="IKEA APP 대표 이미지"></picture></div>
+        <div class="thumb"><picture><source media="(max-width:760px)" srcset="assets/img/ikea.phone.webp?v=4"><!--phone--><img data-cover-fallback loading="lazy" src="assets/img/ikea.webp?v=4" width="1920" height="1080" alt="IKEA APP 대표 이미지"></picture></div>
         <div class="body">
           <div class="meta-row"><span class="project-type"><span>서비스 개선</span><span>아이트래킹</span><span>리뉴얼</span></span><span class="period">2024.03 – 2024.06</span></div>
           <h3>IKEA APP</h3>
@@ -112,14 +114,14 @@
             <li><b>Decide</b><span>제품 상세에서 바로 쇼룸으로 연결</span></li>
             <li><b>Validate</b><span>재검증 참가자 4명 모두 이동 경로 단축</span></li>
           </ul>
-          <dl class="ov"><div><dt>목표</dt><dd>제품을 보던 화면에서 바로 쇼룸에 배치하기</dd></div><div><dt>결과</dt><dd>아이트래킹 재검증에서 4명 모두 이동 경로 단축</dd></div></dl>
+          <dl class="ov"><div><dt>목표</dt><dd>제품을 보던 화면에서 바로 쇼룸에 배치하기</dd></div><div><dt>결과</dt><dd>재검증 참가자 4명 모두 제품 상세→쇼룸 이동 경로 단축</dd></div></dl>
           <span class="more">기획 과정 보기</span>
           </div></div>
         </div>
       </a>
 
       <a class="card rv" href="projects/speechmate.html">
-        <div class="thumb"><picture><source media="(max-width:760px)" srcset="assets/img/speechmate.phone.webp"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="assets/img/speechmate.webp" width="1920" height="1080" alt="스피치메이트 VR 프로젝트 대표 이미지"></picture></div>
+        <div class="thumb"><picture><source media="(max-width:760px)" srcset="assets/img/speechmate.phone.webp"><!--phone--><img data-cover-fallback src="assets/img/speechmate.webp" width="1920" height="1080" alt="스피치메이트 VR 프로젝트 대표 이미지"></picture></div>
         <div class="body">
           <div class="meta-row"><span class="project-type"><span>신규 서비스 기획</span><span>가설 검증</span><span>MVP</span></span><span class="period">2025.09 – 2025.12</span></div>
           <h3>스피치메이트 <small>| Speech Mate</small></h3>
@@ -148,9 +150,33 @@
       <p class="lead">기획서·보고서·스토리보드로 정리한 이전 프로젝트입니다.<br>프로젝트를 누르면 상세 페이지로 이동합니다.</p>
     </div>
     <div class="archive">
-      <a class="arc rv" href="projects/itda.html"><div class="arc-thumb"><img src="assets/img/arc-itda.webp" width="480" height="480" alt="잇다 썸네일" loading="lazy"></div><h3>잇다</h3><span class="period">2024.03 – 2025.12</span><p>가족 시간 확보 및 소통 지원 프로젝트</p><div class="tags"><span>신규 서비스 기획</span><span>기획서</span><span>스토리보드</span><span>리뉴얼</span></div></a>
-      <a class="arc rv" href="projects/ezl.html"><div class="arc-thumb"><img src="assets/img/arc-ezl.webp" width="480" height="480" alt="모바일 이즐 썸네일" loading="lazy"></div><h3>모바일 이즐</h3><span class="period">2025.05 – 2025.06</span><p>결제와 사용처가 바로 보이는 홈 화면 재설계 프로젝트</p><div class="tags"><span>스토리보드</span><span>리뉴얼</span></div></a>
-      <a class="arc rv" href="projects/banksalad.html"><div class="arc-thumb"><img src="assets/img/arc-banksalad.webp" width="480" height="480" alt="뱅크샐러드 썸네일" loading="lazy"></div><h3>뱅크샐러드</h3><span class="period">2025.03 – 2025.06</span><p>서비스 개선 및 브랜딩 강화 프로젝트</p><div class="tags"><span>마케팅</span><span>브랜딩</span><span>스토리보드</span></div></a>
+      <a class="other rv" href="projects/itda.html">
+        <div class="thumb"><picture><source media="(max-width:760px)" srcset="assets/img/itda.phone.webp?v=5"><!--phone--><img data-cover-fallback src="assets/img/itda.webp?v=5" width="1920" height="1080" alt="잇다 기획서 표지" loading="lazy"></picture></div>
+        <div class="o-body">
+          <span class="project-type"><span>신규 서비스 기획</span><span>기획서</span><span>스토리보드</span><span>리뉴얼</span></span>
+          <h3>잇다</h3>
+          <p>가족 시간 확보 및 소통 지원 프로젝트</p>
+          <span class="period">2024.03 – 2025.12</span>
+        </div>
+      </a>
+      <a class="other rv" href="projects/ezl.html">
+        <div class="thumb"><picture><source media="(max-width:760px)" srcset="assets/img/ezl.phone.webp?v=4"><!--phone--><img data-cover-fallback src="assets/img/ezl.webp?v=4" width="1920" height="1080" alt="모바일 이즐 기획서 표지" loading="lazy"></picture></div>
+        <div class="o-body">
+          <span class="project-type"><span>스토리보드</span><span>리뉴얼</span></span>
+          <h3>모바일 이즐</h3>
+          <p>결제와 사용처가 바로 보이는 홈 화면 재설계 프로젝트</p>
+          <span class="period">2025.05 – 2025.06</span>
+        </div>
+      </a>
+      <a class="other rv" href="projects/banksalad.html">
+        <div class="thumb"><picture><source media="(max-width:760px)" srcset="assets/img/banksalad.phone.webp?v=2"><!--phone--><img data-cover-fallback src="assets/img/banksalad.webp?v=2" width="1920" height="1080" alt="뱅크샐러드 기획서 표지" loading="lazy"></picture></div>
+        <div class="o-body">
+          <span class="project-type"><span>마케팅</span><span>브랜딩</span><span>스토리보드</span></span>
+          <h3>뱅크샐러드</h3>
+          <p>서비스 개선 및 브랜딩 강화 프로젝트</p>
+          <span class="period">2025.03 – 2025.06</span>
+        </div>
+      </a>
     </div>
   </div>
 </section>
@@ -160,9 +186,9 @@
     <div class="sec-head"><span class="node" data-flow></span><span class="kicker">About</span></div>
         <h2 class="h1 rv">리서치로 문제의 원인을 찾고,<br class="br-pc"> 근거로 방향을 정해 사용자에게 검증합니다.</h2>
         <div class="pillars">
-          <div class="pillar rv"><h3>문제를 끝까지 파고들어</h3><p>설문, 인터뷰, 데이터로 <br class="br-pc">표면적인 불편 대신 원인을 찾습니다.</p></div>
-          <div class="pillar rv"><h3>근거로 방향을 정하고</h3><p>리서치와 실험 데이터를 근거로 <br class="br-pc">대안을 비교해 방향을 정합니다.</p></div>
-          <div class="pillar rv"><h3>만든 걸 확인하고 검증합니다</h3><p>사용성 테스트로 정한 방향이 맞았는지 <br class="br-pc">검증하고 다음 개선으로 이어 나갑니다.</p></div>
+          <div class="pillar rv"><h3>조사에서 문제를 찾고</h3><p>틈에서는 설문과 인터뷰로 동거 전후의 불편을 파악했습니다.</p></div>
+          <div class="pillar rv"><h3>근거로 개선 방향을 정하고</h3><p>IKEA에서는 시선과 이동 경로를 살펴 제품 상세에서 쇼룸으로 바로 연결했습니다.</p></div>
+          <div class="pillar rv"><h3>테스트 결과를 반영합니다</h3><p>틈에서는 가입 테스트에서 머뭇거린 단계를 찾아 선택 안내와 입력 방식을 바꿨습니다.</p></div>
         </div>
 
     <div class="process rv">
@@ -198,8 +224,8 @@
       </div>
       <ol class="pillars work-flow" role="list">
         <li class="pillar"><h3><span class="node" aria-hidden="true">1</span>오류를 재현하고 해결까지 추적했습니다</h3><p>데이터나 화면 구성 오류를 재현한 뒤 발생 조건과 화면 위치, 조작 순서, 수정 방향을 SR(Service Request)에 적어 업체에 전달했습니다. 매일 처리 현황을 확인해 해결된 건은 과장님께 보고하고, 문제가 계속되면 진행 상황을 알린 뒤 업체에 다시 요청했습니다.</p></li>
-        <li class="pillar"><h3><span class="node" aria-hidden="true">2</span>저장 전에 초기화되는 내용을 알렸습니다</h3><p>교수님들이 작성한 내용이 사라진다고 문의하셨습니다. 직접 앞 단계로 돌아가 수정하고 저장해 보니 뒤에 입력한 값까지 지워졌습니다. 단계별 데이터가 연결돼 있어 저장 방식을 바로 바꾸기 어려웠습니다. 그래서 어떤 내용이 지워지는지 저장 전에 안내하자고 제안했고, 실제 화면에 반영됐습니다.</p></li>
-        <li class="pillar"><h3><span class="node" aria-hidden="true">3</span>반복되는 방문 문의를 줄였습니다</h3><p>신설 시스템에 안내 자료가 없어 동료와 사용자·관리자 화면을 하나씩 확인해 총 218쪽의 가이드와 매뉴얼을 만들었습니다. 필수 절차만 담은 입력 가이드는 사용자에게 배포했습니다. 제가 없어도 문의에 답할 수 있도록 기능별 기준·조건·실행 결과를 정리한 매뉴얼은 부서에 공유했습니다.</p></li>
+        <li class="pillar"><h3><span class="node" aria-hidden="true">2</span>입력값이 지워지는 조건을 찾아 저장 전 안내를 제안했습니다</h3><p>교수님들이 작성한 내용이 사라진다고 문의하셨습니다. 직접 앞 단계로 돌아가 수정하고 저장해 보니 뒤에 입력한 값까지 지워졌습니다. 단계별 데이터가 연결돼 있어 저장 방식을 바로 바꾸기 어려웠습니다. 그래서 어떤 내용이 지워지는지 저장 전에 안내하자고 제안했고, 실제 화면에 반영됐습니다.</p></li>
+        <li class="pillar"><h3><span class="node" aria-hidden="true">3</span>사용자용 가이드와 부서용 매뉴얼을 만들었습니다</h3><p>신설 시스템에 안내 자료가 없어 동료와 사용자·관리자 화면을 하나씩 확인했습니다. 필수 입력 절차를 담은 가이드는 사용자에게 배포하고, 기능별 기준·조건·실행 결과를 담은 매뉴얼은 담당자가 바뀌어도 문의에 대응할 수 있도록 부서에 공유했습니다. 두 문서는 총 218쪽입니다.</p></li>
       </ol>
     </div>
 
@@ -260,7 +286,7 @@
       <img src="assets/img/avatar.webp" alt="김예은 프로필 사진" width="320" height="320" loading="lazy">
       <div>
         <p class="profile-name">김예은 <span>서비스 기획자</span></p>
-        <p>설문과 인터뷰로 문제의 원인을 찾고, 사용성 테스트로 방향이 맞았는지 확인하며 일합니다. 낯선 도구와 환경도 빠르게 익혀 필요한 만큼 직접 만들어 검증합니다.</p>
+        <p>사용자가 막히는 지점을 찾아 화면과 정책을 설계하고, 팀이 같은 기준으로 구현과 검수를 진행할 수 있도록 문서로 정리합니다.</p>
       </div>
     </div>
     <p class="contact-text"><a href="mailto:yenn.k1212@gmail.com" data-copy="yenn.k1212@gmail.com" data-copy-label="이메일 주소">yenn.k1212@gmail.com</a> <span class="sep">|</span> <a href="tel:01029783694" data-copy="010-2978-3694" data-copy-label="전화번호">010-2978-3694</a></p>
@@ -268,6 +294,6 @@
 </section>
 </main>
 
-<script src="assets/line.js?v=181"></script>
+<script src="assets/line.js?v=184"></script>
 </body>
 </html>

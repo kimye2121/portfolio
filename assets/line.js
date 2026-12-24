@@ -379,6 +379,22 @@ function zoomPicker(pick) {
   // A section taller than the screen still scrolls normally until its end is near, so long text stays readable.
   const SNAP_GAP = 96;                                   // heading sits this far below the top (header 64 + a little air)
   const pageTop = el => el.getBoundingClientRect().top + scrollY;
+  const aboutIntro = document.querySelector('.about-intro');
+  const experienceContent = experience?.querySelector('.wrap');
+  const facts = document.querySelector('#about .facts');
+  const aboutTop = () => aboutIntro ? Math.round(pageTop(aboutIntro) - SNAP_GAP) : null;
+  function aboutReadingStops() {
+    if (!pinned.matches || !aboutIntro || !experienceContent || !facts) return [];
+    const room = innerHeight - 64;
+    const introBottom = aboutIntro.querySelector('.process').getBoundingClientRect().bottom;
+    if (introBottom - aboutIntro.getBoundingClientRect().top > innerHeight - SNAP_GAP ||
+        experienceContent.offsetHeight > room - 16) return [];
+    return [
+      { y: pageTop(experienceContent) - 64 - (room - experienceContent.offsetHeight) / 2, block: pageTop(experience) },
+      { y: pageTop(facts) - SNAP_GAP, block: pageTop(facts) }
+    ];
+  }
+  const readingStart = () => Math.round(aboutReadingStops().at(-1)?.y ?? aboutTop());
   // each stop: where to park, and where that stop's own block begins (the previous block's text ends just above it)
   let snapMemo = null, snapAt = 0;                       // a trackpad fires ~60 wheel events/s: measure the page at most every 400ms
   const snapStops = () => {
@@ -391,7 +407,8 @@ function zoomPicker(pick) {
       for (let k = 0; k < stops(); k++) t.push({ y: stepTop(k), block: k === stops() - 1 ? pageTop(proj) + proj.offsetHeight : 0 });
     } else t.push({ y: 0, block: 0 });                                               // case-study pages: the cover
     document.querySelectorAll('main > .sec:not(.proj) .sec-head, main > .cs-sec .sec-head, .end .node-wrap, .next .node-wrap')
-      .forEach(h => t.push({ y: pageTop(h) - SNAP_GAP, block: pageTop(h.closest('section,.next') || h) }));
+      .forEach(h => { if (!h.closest('#experience')) t.push({ y: pageTop(h) - SNAP_GAP, block: pageTop(h.closest('section,.next') || h) }); });
+    t.push(...aboutReadingStops());
     return snapMemo = t.map(o => ({ y: Math.round(o.y), block: o.block })).sort((a, b) => a.y - b.y);
   };
   // where the next section start lies from y in direction dir, and whether going there skips nothing
@@ -438,9 +455,8 @@ function zoomPicker(pick) {
   // From About down it is reading: the page follows the hand, with a top speed.
   const PAGE_MS = 750, COVER_MS = 1200;                    // time at full speed for one page (plus ~0.2s to set off and stop)
   const HURRY = 1.5, TOP_SPEED = 3.1;                      // fast wheel: at most this much faster · reading: px per ms
-  const aboutTop = () => { const h = document.querySelector('#about .sec-head'); return h ? Math.round(pageTop(h) - SNAP_GAP) : null; };
   const pageFrom = (y, dir) => {                           // the next page's place from y
-    const about = aboutTop(), tops = snapStops().map(o => o.y).filter(t => t <= about + 4);
+    const about = readingStart(), tops = snapStops().map(o => o.y).filter(t => t <= about + 4);
     return dir > 0 ? tops.find(t => t > y + 4) : tops.findLast(t => t < y - 4);
   };
   let fTo = 0, fFrom = 0, fDir = 0, fNext = false, fPos = 0, fV = 0, fRaf = 0, fRode = false, fSum = 0, fBack = 0, fRecent = [], fLone = 0;
@@ -481,7 +497,7 @@ function zoomPicker(pick) {
   }
   function flowWheel(e, newRun) {
     const px = e.deltaY * (e.deltaMode === 1 ? 33 : 1), dir = Math.sign(px), mag = Math.abs(px), now = performance.now();
-    const about = aboutTop();
+    const about = readingStart();
     // a wheel notch, however small its step is set: browsers count it in 120s. (Plain mice on some systems don't — see fLone.)
     const notch = mag >= 50 || (!!e.wheelDeltaY && e.wheelDeltaY % 120 === 0 && Math.abs(e.wheelDeltaY + 3 * e.deltaY) > 1);   // (a trackpad's is just -3 × deltaY)
     clearTimeout(fLone);
@@ -520,7 +536,7 @@ function zoomPicker(pick) {
   }
   // Arrow keys, Space, PageUp / PageDown: the same pages as the wheel. Holding the key carries on like a long scroll.
   function flowKey(dir, e) {
-    const about = !reduce && proj && pinned.matches ? aboutTop() : null;
+    const about = !reduce && proj && pinned.matches && aboutIntro ? readingStart() : null;
     if (about === null || (e.key === ' ' && e.target.closest('button,a,summary,select,[contenteditable]'))) return false;
     if (!fRaf && (dir > 0 ? scrollY >= about - 4 : scrollY > about + 4)) return false;   // the reading part: keys scroll as usual
     e.preventDefault(); capStop();
@@ -546,7 +562,7 @@ function zoomPicker(pick) {
     if (Math.sign(capTo - capPos) === -dir) capTo = capPos;                          // turned round: drop what was left the other way
     const lead = capPos + dir * innerHeight * 0.3;
     if (dir > 0) capTo = Math.min(document.documentElement.scrollHeight - innerHeight, capTo + px, lead);
-    else capTo = Math.max(aboutTop() ?? 0, capTo + px, lead);
+    else capTo = Math.max(readingStart(), capTo + px, lead);
     if (capRaf) return;
     const id = glideId; let prev = performance.now();
     const tick = now => {
@@ -558,7 +574,7 @@ function zoomPicker(pick) {
       restY = capPos;                                                                // where the next gesture starts from
       if (Math.abs(capTo - capPos) > 0.5) { capRaf = requestAnimationFrame(tick); return; }
       capRaf = 0;
-      if (left < 0 && Math.abs(capPos - (aboutTop() ?? -99)) < 2) fRode = true;   // came up onto About: a wheel still going moves on
+      if (left < 0 && Math.abs(capPos - readingStart()) < 2) fRode = true;   // keep the current wheel gesture when it reaches the page boundary
     };
     capRaf = requestAnimationFrame(tick);
   }
@@ -613,7 +629,7 @@ function zoomPicker(pick) {
   let finishTimer = 0, middle = false;
   const finishPage = () => {
     if (!proj || !pinned.matches || resizing || fRaf || capRaf || document.querySelector('dialog[open]')) return;
-    const y = scrollY, about = aboutTop(), dir = Math.sign(sCur.y - sPrev.y);
+    const y = scrollY, about = readingStart(), dir = Math.sign(sCur.y - sPrev.y);
     if (!dir || about === null || y >= about - 4 || Math.abs(y - sCur.y) > 1) return;
     if (performance.now() < glideUntil || snapStops().some(o => Math.abs(o.y - y) <= 4)) return;
     aim = null;
@@ -648,7 +664,8 @@ function zoomPicker(pick) {
     if (proj && pinned.matches) for (let k = 0; k < stops(); k++) m.push(['p' + k, stepTop(k)]);
     else cards.forEach((c, k) => m.push(['p' + k, pageTop(c) - 64]));
     document.querySelectorAll('main > .sec:not(.proj) .sec-head, main > .cs-sec .sec-head, .end .node-wrap, .next .node-wrap')
-      .forEach((h, i) => m.push(['h' + i, pageTop(h) - SNAP_GAP]));
+      .forEach((h, i) => { if (!h.closest('#experience')) m.push(['h' + i, pageTop(h) - SNAP_GAP]); });
+    aboutReadingStops().forEach((stop, i) => m.push(['about' + i, stop.y]));
     return m.sort((a, b) => a[1] - b[1]);
   }
   function mark(y) {
@@ -766,6 +783,13 @@ function zoomPicker(pick) {
   // "Projects" links land on the projects view itself (heading + first project), not on the empty turning stage
   const toProjects = smooth => { if (!mg) return; if (smooth) glide(stepTop(0)); else scrollTo({ top: stepTop(0), behavior: 'auto' }); };
   document.querySelectorAll('a[href="#projects"]').forEach(a => a.addEventListener('click', e => { if (mg) { e.preventDefault(); toProjects(true); history.replaceState(null, '', '#projects'); } }));
+
+  document.querySelector('.nav a[href="#about"]')?.addEventListener('click', e => {
+    if (!pinned.matches) return;
+    e.preventDefault();
+    glide(aboutTop(), rideDur(Math.abs(scrollY - aboutTop())));
+    history.replaceState(null, '', '#about');
+  });
 
   const frame = () => { lift(); projUpdate(); if (morph) morphUpdate(); };
   addEventListener('scroll', frame, { passive: true });
@@ -1030,7 +1054,6 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     'banksalad-plan': {"n":53,"wide":1},
     'banksalad-report': {"n":99,"wide":1,"links":[[41,"https://platum.kr/archives/256106",16.2,49.1,13.38,1.99],[45,"https://www.sedaily.com/NewsView/22H870ZITD",16.81,49.45,21.82,2.21]]},
     'banksalad-screen': {"n":13,"wide":1},
-    'cover-letter': {"n":2},
     'ezl-report': {"n":17,"wide":1},
     'ikea-plan': {"n":19,"wide":1},
     'ikea-report': {"n":81,"wide":1},
@@ -1040,7 +1063,6 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     'kyobo-fo': {"n":28,"wide":1},
     'kyobo-meeting': {"n":3},
     'kyobo-report': {"n":43,"wide":1,"links":[[2,"https://www.segye.com/newsView/20240421508292",38.5,64.94,22.95,1.33]]},
-    'resume': {"n":1,"links":[[1,"https://kimye2121.github.io/portfolio/",21.1,24.11,22.26,2.12]]},
     'speechmate-plan': {"n":21,"wide":1},
     'teum-plan': {"n":23,"wide":1},
     'teum-storyboard': {"n":42,"wide":1}

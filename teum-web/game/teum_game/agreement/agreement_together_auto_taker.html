@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' blob: data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; frame-src 'self' https://www.youtube.com https://pinkrinyy.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=452">
 <title>틈새살이 합의서 · 동거 임차인 (자동 시연)</title>
@@ -1179,7 +1180,7 @@
     else {
       // 3/3 '합의 완료' - 부모 화면(틈새살이 메인)에 서명이 끝났다고 알린다
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ source: 'teum-agreement', type: 'agreement-signed' }, '*');
+        window.parent.postMessage({ source: 'teum-agreement', type: 'agreement-signed' }, (location.protocol === 'file:' ? '*' : location.origin));
       }
     }
     check();
@@ -1236,7 +1237,7 @@
     signPad.classList.add('inked');
   };
   // 서명 진행을 부모(틈새살이 매칭 화면)에 알린다 - 부모가 '서명 완료 / 합의 완료를 눌러주세요' 말풍선을 띄운다
-  const tellParent = step => { if (window.parent !== window) window.parent.postMessage({ source: 'teum-agreement', type: 'progress', step }, '*'); };
+  const tellParent = step => { if (window.parent !== window) window.parent.postMessage({ source: 'teum-agreement', type: 'progress', step }, (location.protocol === 'file:' ? '*' : location.origin)); };
   pad.onpointerup = pad.onpointercancel = () => { drawing = false; if (inked >= 20) tellParent('inked'); };
 
   signRedo.onclick = clearPad;
@@ -1267,7 +1268,7 @@
   const SPEED = 1.3;
   const sleep = ms => new Promise(r => setTimeout(r, ms / SPEED));
   // 진행 단계를 부모(틈새살이 매칭 화면)에 알린다 - 부모는 이걸로 나/메이트 말풍선을 띄운다
-  const tell = step => { if (window.parent !== window) window.parent.postMessage({ source: 'teum-agreement', type: 'progress', step }, '*'); };
+  const tell = step => { if (window.parent !== window) window.parent.postMessage({ source: 'teum-agreement', type: 'progress', step }, (location.protocol === 'file:' ? '*' : location.origin)); };
   const until = async cond => { while (!cond()) await sleep(100); };
   const type = async (el, text) => {
     // 진짜 focus()는 폰에서 키보드를 띄운다 - 서명 전까지는 쓰는 모습(초록 테두리)만 보여 준다
@@ -1325,7 +1326,7 @@
     wrap.style.pointerEvents = 'none';
     // ?wait=1: 부모(매칭 화면)가 코드 입력 뒤 미리 불러와 화면 밖에서 그려 둔다 - 폰을 올릴 때 'agreement-start'를 보내면 그때 시연을 시작한다
     if (new URLSearchParams(location.search).has('wait'))
-      await new Promise(r => addEventListener('message', function h(e) { if (e.data && e.data.type === 'agreement-start') { removeEventListener('message', h); r(); } }));
+      await new Promise(r => addEventListener('message', function h(e) { if (e.origin === (location.protocol === 'file:' ? 'null' : location.origin) && e.source === window.parent && e.data && e.data.source === 'teum-parent' && e.data.type === 'agreement-start') { removeEventListener('message', h); r(); } }));
     await sleep(1500);
     go.style.transition = 'transform .15s ease'; go.style.transform = 'scale(0.97)';
     await sleep(180);

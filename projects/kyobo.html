@@ -2,6 +2,8 @@
 <html lang="ko" class="trail">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="../assets/page-init.js?v=1" data-page="project"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>교보문고 전자도서관 | 김예은 포트폴리오</title>
 <meta name="description" content="교보문고 전자도서관 UX/UI 개편 프로젝트 케이스 스터디">
@@ -14,9 +16,9 @@
 <meta property="og:url" content="https://kimye2121.github.io/portfolio/projects/kyobo.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%233064F0'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onerror="this.onerror=null;this.href='../assets/fonts/pretendard/pretendard.css'">
-<link rel="stylesheet" href="../assets/style.css?v=233">
-<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" data-fallback-stylesheet="../assets/fonts/pretendard/pretendard.css">
+<link rel="stylesheet" href="../assets/style.css?v=236">
+
 </head>
 <body>
 <header class="top">
@@ -63,7 +65,7 @@
       <div class="m-role"><dt>역할</dt><dd>기획 · 문서&nbsp;제작</dd></div>
       <div class="m-wide"><dt>기법</dt><dd class="tags"><i>환경분석</i><i>벤치마킹</i><i>요구사항&nbsp;정의</i><i>정보구조도</i><i>플로우&nbsp;차트</i><i>화면설계</i><i>테스트&nbsp;케이스</i></dd></div>
     </dl>
-    <figure class="cs-cover"><picture><source media="(max-width:760px)" srcset="../assets/img/kyobo.phone.webp"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" fetchpriority="high" src="../assets/img/kyobo.webp" width="1920" height="1080" alt="교보문고 전자도서관 대표 이미지"></picture></figure>
+    <figure class="cs-cover"><picture><source media="(max-width:760px)" srcset="../assets/img/kyobo.phone.webp"><!--phone--><img data-cover-fallback fetchpriority="high" src="../assets/img/kyobo.webp" width="1920" height="1080" alt="교보문고 전자도서관 대표 이미지"></picture></figure>
     <div class="summary">
       <div><b>Why</b><span>책을 찾고 읽기 불편해 평점 2.9</span></div>
       <div><b>Decide</b><span>탐색·독서 흐름 재설계</span></div>
@@ -145,7 +147,7 @@
 <section class="cs-sec" id="validate">
   <div class="wrap on-top">
     <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">04</span>Validate · 검수 기준 설계</span>
-      <h2 class="statement">해결안이 문제를 푸는지 확인할 기준을 <br><em>테스트 케이스 39개</em>로 정했습니다.</h2>
+      <h2 class="statement"><em>홈 테스트 케이스 22개</em>를 작성해 <br>동작별 검수 기준을 정했습니다.</h2>
     </div>
     <div class="prose rv">
       <p>해결안은 사용자가 막히던 지점에서 출발해 골랐습니다.</p>
@@ -154,7 +156,7 @@
         <li><b>내 서재</b>: 작은 아이콘 뒤에 있어 찾기 어려웠습니다.<br>책장과 합치면 가는 길이 늘어, 합치지 않고 메인에 요약을 보여 바로 찾게 했습니다.</li>
         <li><b>탐색</b>: ‘더보기’를 반복해 눌러야 했습니다. 페이지 번호로 바꿔 원하는 위치로 바로 가게 했습니다.</li>
       </ul>
-      <p>이 해결이 동작에서 지켜지는지 보도록 케이스마다 사전 조건, 절차, 기대 결과를 적었고, 팀원과 나눈 39개 중 전자도서관 홈 22개를 맡았습니다.<br>다음 단계는 사용자에게 개선 화면을 써 보게 해, 막히던 지점이 사라졌는지 비교하는 것입니다.</p>
+      <p>팀 테스트 케이스 39개 중 홈 영역 22개를 작성했습니다. 로그인 여부에 따른 책 추가·제거와 로그인 후 홈 복귀 등을 확인하도록 사전 조건, 절차, 기대 결과를 정리했습니다.<br>다음 단계는 사용자에게 개선 화면을 써 보게 해, 막히던 지점이 사라졌는지 비교하는 것입니다.</p>
     </div>
     <div class="figs one rv"><figure class="fig slide"><img src="../assets/img/kyobo-testcase.webp" srcset="../assets/img/kyobo-testcase.w1440.webp 1440w, ../assets/img/kyobo-testcase.webp 1920w" sizes="auto, (max-width: 899px) 100vw, 1120px" width="1920" height="1080" alt="전자도서관 메인 화면 테스트 케이스" loading="lazy"></figure></div>
   </div>
@@ -168,7 +170,7 @@
     <div class="prose rv">
       <p>교보문고 전자도서관은 다양한 기획 문서를 상세하고 꼼꼼하게 써 볼 수 있는 기회였습니다.<br>앱을 낱낱이 뜯어보며 구조와 만들어진 방식을 직접 알아보았고, 기능을 고치는 데 그치지 않고 백오피스를 처음 접해 설계해 보았습니다.</p>
       <p>백오피스에서는 북마크 기능에 집중해, 책의 북마크 데이터로 학교의 선호 도서와 이용 경향을 파악하고 서비스 개선·마케팅 전략을 세울 수 있도록 설계했습니다.</p>
-      <p>이 백오피스 경험은 이후 교내 부서 근로장학생으로 일할 때 도움이 되었습니다.<br>교수님들이 쓰는 신설 시스템의 관리자 화면(BO)과 사용자 화면(FO)에서 오류를 찾아 업체에 수정을 요청했고, 관리자 화면을 보며 직접 작성한 기획서에서 부족했던 점도 돌아볼 수 있었습니다.</p>
+      <p>화면설계에서 사용자와 관리자의 동작을 나눠 살핀 경험을 교내 시스템 점검에도 활용했습니다.<br>신설 시스템의 관리자·사용자 화면에서 오류를 재현하고 화면 위치와 발생 조건, 조작 절차를 정리해 업체에 전달했습니다.</p>
       <p>이 프로젝트를 통해 기획은 모든 것을 보고, 생각하고, 기록해 빠짐없이 자세하게 만들어야 한다는 것을 제대로 알게 되었습니다.</p>
     </div>
   </div>
@@ -182,35 +184,35 @@
   </div>
   <div class="others" id="featured">
     <a class="other" href="teum.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/teum.phone.webp?v=2"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/teum.webp?v=2" width="1920" height="1080" alt="틈 TEUM 앱 대표 이미지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/teum.phone.webp?v=2"><!--phone--><img data-cover-fallback src="../assets/img/teum.webp?v=2" width="1920" height="1080" alt="틈 TEUM 앱 대표 이미지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>신규 서비스 기획</span><span>화면 설계</span><span>테스트</span></span><h3>틈 <small>| TEUM</small></h3><p>1.5인 가구 동거 매칭·생활 관리 프로젝트</p></div>
     </a>
     <a class="other" href="ikea.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/ikea.phone.webp?v=4"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/ikea.webp?v=4" width="1920" height="1080" alt="IKEA APP 기획서 표지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/ikea.phone.webp?v=4"><!--phone--><img data-cover-fallback src="../assets/img/ikea.webp?v=4" width="1920" height="1080" alt="IKEA APP 기획서 표지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>서비스 개선</span><span>아이트래킹</span><span>리뉴얼</span></span><h3>IKEA APP</h3><p>‘쇼룸’ 제품 배치 기능 개선 프로젝트</p></div>
     </a>
     <a class="other" href="speechmate.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/speechmate.phone.webp"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/speechmate.webp" width="1920" height="1080" alt="스피치메이트 VR 프로젝트 대표 이미지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/speechmate.phone.webp"><!--phone--><img data-cover-fallback src="../assets/img/speechmate.webp" width="1920" height="1080" alt="스피치메이트 VR 프로젝트 대표 이미지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>신규 서비스 기획</span><span>가설 검증</span><span>MVP</span></span><h3>스피치메이트 <small>| Speech Mate</small></h3><p>VR 발표 리플레이·진단 프로젝트</p></div>
     </a>
   </div>
   <div class="others" id="archive">
     <a class="other" href="itda.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/itda.phone.webp?v=5"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/itda.webp?v=5" width="1920" height="1080" alt="잇다 기획서 표지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/itda.phone.webp?v=5"><!--phone--><img data-cover-fallback src="../assets/img/itda.webp?v=5" width="1920" height="1080" alt="잇다 기획서 표지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>신규 서비스 기획</span><span>기획서</span><span>리뉴얼</span></span><h3>잇다</h3><p>가족 시간 확보 및 소통 지원 프로젝트</p></div>
     </a>
     <a class="other" href="ezl.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/ezl.phone.webp?v=4"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/ezl.webp?v=4" width="1920" height="1080" alt="모바일 이즐 기획서 표지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/ezl.phone.webp?v=4"><!--phone--><img data-cover-fallback src="../assets/img/ezl.webp?v=4" width="1920" height="1080" alt="모바일 이즐 기획서 표지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>리뉴얼</span><span>생성형 AI</span></span><h3>모바일 이즐</h3><p>결제와 사용처가 바로 보이는 홈 화면 재설계 프로젝트</p></div>
     </a>
     <a class="other" href="banksalad.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/banksalad.phone.webp?v=2"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/banksalad.webp?v=2" width="1920" height="1080" alt="뱅크샐러드 기획서 표지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/banksalad.phone.webp?v=2"><!--phone--><img data-cover-fallback src="../assets/img/banksalad.webp?v=2" width="1920" height="1080" alt="뱅크샐러드 기획서 표지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>마케팅</span><span>브랜딩</span></span><h3>뱅크샐러드</h3><p>서비스 개선 및 브랜딩 강화 프로젝트</p></div>
     </a>
   </div>
   <a class="btn" href="../index.html">메인 페이지로</a>
 </section>
 </main>
-<script src="../assets/line.js?v=181"></script>
+<script src="../assets/line.js?v=184"></script>
 </body>
 </html>

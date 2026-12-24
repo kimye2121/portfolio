@@ -15,5 +15,5 @@
 /* 사이트 안 '전체 화면'으로 볼 때 게임을 누르면 키 입력이 게임으로 온다 → ESC는 사이트(맨 바깥 창)로 알려서 작게 되돌리게 한다.
    사이트 없이 직접 열었을 땐 맨 바깥 창이 자기 자신이라 아무 일도 안 일어난다. */
 addEventListener('keydown', function(e){
-  if (e.key === 'Escape' && window.top !== window) { try { window.top.postMessage({teum: 'gameEsc'}, '*'); } catch (err) {} }
+  if (e.key === 'Escape' && window.top !== window) { try { window.parent.postMessage({teum: 'gameEsc'}, (location.protocol === 'file:' ? '*' : location.origin)); } catch (err) {} }
 });

@@ -287,7 +287,7 @@
   endingRestartBtn.addEventListener('click', function(){
     // 유형 테스트로 돌아간다: 게임을 감싼 페이지들(teum_game/index.html → game/index.html)에 모두 알리면 game/index.html이 받아 테스트를 다시 연다
     if(window.top === window){ location.href = '../index.html'; return; } // 게임만 따로 열었을 때
-    for(var w = window; w !== w.top; ){ w = w.parent; try { w.postMessage({teum: 'typeRetry'}, '*'); } catch(e){} }
+    if (window.parent !== window) window.parent.postMessage({teum: 'typeRetry'}, (location.protocol === 'file:' ? '*' : location.origin));
   });
 
   // 엔딩까지 마친 유형: 다른 유형을 하다가 그 유형으로 돌아오면 새로 시작하지 않고 엔딩 장면을 그대로 보여 준다.

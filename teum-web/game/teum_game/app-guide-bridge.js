@@ -59,7 +59,7 @@
   function post(type, extra){
     var msg = { source:'teum-guide', type:type };
     if(extra) Object.keys(extra).forEach(function(k){ msg[k] = extra[k]; });
-    try{ window.parent.postMessage(msg, '*'); }catch(e){}
+    try{ window.parent.postMessage(msg, (location.protocol === 'file:' ? '*' : location.origin)); }catch(e){}
   }
 
   /* ---------- 하이라이트 테두리 ---------- */
@@ -225,6 +225,7 @@
 
   /* ---------- 부모 명령 처리 ---------- */
   window.addEventListener('message', function(e){
+    if (e.origin !== (location.protocol === 'file:' ? 'null' : location.origin) || e.source !== window.parent) return;
     var d = e.data;
     if(!d || d.source !== 'teum-parent') return;
     // 부모가 Enter·말풍선 클릭을 받으면: 누르기 단계는 그 버튼을, 보여주기 단계는 [다음]을 누른 것과 같다

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' blob: data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; frame-src 'self' https://www.youtube.com https://pinkrinyy.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=452">
 <title>골목 생활</title>
@@ -1040,7 +1041,7 @@ catChips.onclick = e => {
 (function(){
   function notifyParent(type, extra){
     if (window.parent === window) return;
-    window.parent.postMessage(Object.assign({ source: "teum-app1", type: type }, extra || {}), "*");
+    window.parent.postMessage(Object.assign({ source: "teum-app1", type: type }, extra || {}), (location.protocol === 'file:' ? '*' : location.origin));
   }
   // 단체권 카드: 제목 글자로 찾아 카드 전체(380px 상자)를 잡는다
   function cardByTitle(title){
@@ -1098,6 +1099,7 @@ catChips.onclick = e => {
     MAIN_SHEET.style.top = top + "px";
   }
   window.addEventListener("message", e => {
+    if (e.origin !== (location.protocol === 'file:' ? 'null' : location.origin) || e.source !== window.parent) return;
     if (!e.data || e.data.source !== "teum-parent" || e.data.type !== "mission") return;
     mission = e.data.mission;
     if (!mission) phase = "click";
@@ -1194,6 +1196,7 @@ catChips.onclick = e => {
 
   // 게임이 상세 화면 단계를 알려준다: show(목록 보여주기) → click(단체권 누르기)
   window.addEventListener("message", e => {
+    if (e.origin !== (location.protocol === 'file:' ? 'null' : location.origin) || e.source !== window.parent) return;
     const d = e.data;
     if (!d || d.source !== "teum-parent" || d.type !== "guide-phase") return;
     phase = d.phase === "show" ? "show" : "click";
@@ -1204,11 +1207,13 @@ catChips.onclick = e => {
   });
 
   window.addEventListener("message", e => {
+    if (e.origin !== (location.protocol === 'file:' ? 'null' : location.origin) || e.source !== window.parent) return;
     if (e.data && e.data.source === "teum-parent" && e.data.type === "guide-reveal") revealed = true;
   });
 
   // 부모가 Enter·말풍선 클릭을 받으면 누르기 단계의 빛나는 버튼을 누른다 (보여주기 단계 [다음]은 부모가 직접)
   window.addEventListener("message", e => {
+    if (e.origin !== (location.protocol === 'file:' ? 'null' : location.origin) || e.source !== window.parent) return;
     const d = e.data;
     if (!d || d.source !== "teum-parent" || d.type !== "press-guide") return;
     const p = phase !== "show" && document.querySelector(".mission-pulse");
@@ -1222,6 +1227,7 @@ catChips.onclick = e => {
 
   // 게임이 미션 시작 때 보내는 reset-view: 상세 닫고 목록을 '전체'·맨 위로
   window.addEventListener("message", e => {
+    if (e.origin !== (location.protocol === 'file:' ? 'null' : location.origin) || e.source !== window.parent) return;
     const d = e.data;
     if (!d || d.source !== "teum-parent" || d.type !== "reset-view") return;
     phase = "click"; target = null;
@@ -1232,6 +1238,7 @@ catChips.onclick = e => {
 
   // 게임이 지금 단계 대상(target)의 위치를 물으면 답한다 - 말풍선 높이를 거기에 맞춘다
   window.addEventListener("message", e => {
+    if (e.origin !== (location.protocol === 'file:' ? 'null' : location.origin) || e.source !== window.parent) return;
     const d = e.data;
     if (!d || d.source !== "teum-parent" || d.type !== "request-rect") return;
     const els = targetEls(d.target);

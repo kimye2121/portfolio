@@ -2,6 +2,8 @@
 <html lang="ko" class="trail">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="../assets/page-init.js?v=1" data-page="project"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>잇다 | 김예은 포트폴리오</title>
 <meta name="description" content="가족 시간 확보 및 소통 지원 서비스 잇다 기획과 홈 화면 UX 리뉴얼 케이스 스터디">
@@ -14,9 +16,9 @@
 <meta property="og:url" content="https://kimye2121.github.io/portfolio/projects/itda.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%233064F0'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onerror="this.onerror=null;this.href='../assets/fonts/pretendard/pretendard.css'">
-<link rel="stylesheet" href="../assets/style.css?v=233">
-<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" data-fallback-stylesheet="../assets/fonts/pretendard/pretendard.css">
+<link rel="stylesheet" href="../assets/style.css?v=236">
+
 </head>
 <body>
 <header class="top">
@@ -53,7 +55,7 @@
       <div class="m-half"><dt>기법</dt><dd class="tags"><i>벤치마킹</i><i>SWOT</i><i>페르소나</i><i>심층&nbsp;인터뷰</i><i>그룹&nbsp;인터뷰</i><i>정보구조도</i><i>화면설계</i><i>UX&nbsp;심리학</i></dd></div>
       <div class="m-half"><dt>수상</dt><dd class="list">전공심화 1학년 2학기 디자인과인간심리 연합PT 우수작 선발</dd></div>
     </dl>
-    <figure class="cs-cover"><picture><source media="(max-width:760px)" srcset="../assets/img/itda.phone.webp?v=5"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" fetchpriority="high" src="../assets/img/itda.webp?v=5" width="1920" height="1080" alt="잇다 기획서 표지"></picture></figure>
+    <figure class="cs-cover"><picture><source media="(max-width:760px)" srcset="../assets/img/itda.phone.webp?v=5"><!--phone--><img data-cover-fallback fetchpriority="high" src="../assets/img/itda.webp?v=5" width="1920" height="1080" alt="잇다 기획서 표지"></picture></figure>
     <div class="summary">
       <div><b>Why</b><span>시간 부족과 생각 차이로 줄어든 가족 대화</span></div>
       <div><b>Decide</b><span>겹치는 시간에 함께할 활동 추천</span></div>
@@ -68,7 +70,7 @@
       <h2 class="statement">대화를 막는 건 <br><em>부족한 시간과 서로 다른 생각</em>이었습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>설문(1,242명)에서 하루 가족 대화가 1시간 미만이라는 응답이 65.3%,<br>떨어져 사는 사람은 89.2%에 달할 정도로 가족 간의 대화는 점점 줄어들고 있습니다.<br>이러한 소통 부족은 가족 간 유대감 약화와 교류 감소, 서로에 대한 이해 부족으로 이어져 사회적인 문제가 되고 있습니다.</p>
+      <p>가족 대화 관련 설문 1,242명 중 65.3%가 하루 가족 대화 시간이 1시간 미만이라고 응답했습니다. 이 자료를 바탕으로 가족이 대화할 시간을 내는 데 어떤 어려움을 겪는지 살폈습니다.</p>
     </div>
     <div class="figs one rv"><figure class="fig slide"><img src="../assets/img/itda-background.webp?v=2" srcset="../assets/img/itda-background.w1440.webp?v=2 1440w, ../assets/img/itda-background.webp?v=2 2880w" sizes="auto, (max-width: 899px) 100vw, 1120px" width="1920" height="1080" alt="배경 조사: 줄어드는 가족의 대화" loading="lazy"></figure></div>
     <div class="prose rv">
@@ -130,7 +132,7 @@
 <section class="cs-sec" id="renewal">
   <div class="wrap on-top">
     <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">04</span>Renewal · 다시 보기</span>
-      <h2 class="statement"><em>7일</em> 안에 끝내기 위해 <br>홈 화면 하나에 집중했습니다.</h2>
+      <h2 class="statement"><em>공통 시간이 먼저 보이도록</em><br>7일간의 재설계를 홈에 집중했습니다.</h2>
     </div>
     <div class="prose rv">
       <p>1년 반 뒤 다시 보니, 첫 기획의 홈에서는 핵심 기능인 ‘남는 공통 시간’이 보이지 않았습니다.<br>그래서 7일 동안 홈 화면 하나에 집중해, 분석부터 프로토타입까지 혼자 다시 설계했습니다.</p>
@@ -182,7 +184,7 @@
       <h2 class="statement">공통 시간 찾기부터 <br><em>약속 잡기까지</em> 한 흐름으로 이었습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>첫 설계를 1년 반 뒤에 다시 보니 핵심 기능인 공통 시간이 홈에서 보이지 않았습니다.<br>주어진 시간은 7일이었기 때문에 홈 화면 하나에 집중해 기능이 바로 쓰이도록 고쳤습니다.</p>
+      <p>첫 설계를 1년 반 뒤에 다시 보니 핵심 기능인 공통 시간이 홈에서 보이지 않았습니다.<br>공통 시간을 확인하는 첫 화면부터 바꾸는 것이 우선이라고 판단해 7일간 홈 화면을 재설계했습니다.</p>
       <p>고칠 때는 오래 검증된 인지심리학과 디자인 원리를 기준으로 화면을 살피고 문제를 확인했습니다.<br>눈앞에 있어도 주의가 닿지 않으면 놓치는 ‘무주의 맹시’를 고려해 활동 추천은 홈 위쪽으로 올리고,<br>‘인지 부하’를 줄이도록 원형 차트는 시간의 흐름대로 읽히는 타임라인으로 바꿨습니다.<br>공통 시간을 발견하고 비교한 뒤 약속을 잡기까지 끊기지 않게 하기 위해서입니다.</p>
       <p>이 과정에서 전에는 의식하지 못했던 디테일과 원리를 바탕으로 사용자의 편의를 살피며,<br>짧은 기간 안에 꼭 필요한 화면을 골라 끝까지 완성하는 우선순위 판단을 배웠습니다.<br>서비스의 강점을 홈 화면에서 극대화해 사용자가 서비스의 특성을 바로 느끼고,<br>그 느낌이 사용성으로 이어지도록 흐름을 설계하는 힘도 길렀습니다.</p>
     </div>
@@ -197,35 +199,35 @@
   </div>
   <div class="others" id="featured">
     <a class="other" href="teum.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/teum.phone.webp?v=2"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/teum.webp?v=2" width="1920" height="1080" alt="틈 TEUM 앱 대표 이미지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/teum.phone.webp?v=2"><!--phone--><img data-cover-fallback src="../assets/img/teum.webp?v=2" width="1920" height="1080" alt="틈 TEUM 앱 대표 이미지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>신규 서비스 기획</span><span>화면 설계</span><span>테스트</span></span><h3>틈 <small>| TEUM</small></h3><p>1.5인 가구 동거 매칭·생활 관리 프로젝트</p></div>
     </a>
     <a class="other" href="kyobo.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/kyobo.phone.webp"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/kyobo.webp" width="1920" height="1080" alt="교보문고 전자도서관 대표 이미지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/kyobo.phone.webp"><!--phone--><img data-cover-fallback src="../assets/img/kyobo.webp" width="1920" height="1080" alt="교보문고 전자도서관 대표 이미지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>서비스 개선</span><span>기획 문서</span><span>화면설계서</span></span><h3>교보문고 전자도서관</h3><p>전자도서관 UX/UI 개편 프로젝트</p></div>
     </a>
     <a class="other" href="ikea.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/ikea.phone.webp?v=4"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/ikea.webp?v=4" width="1920" height="1080" alt="IKEA APP 기획서 표지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/ikea.phone.webp?v=4"><!--phone--><img data-cover-fallback src="../assets/img/ikea.webp?v=4" width="1920" height="1080" alt="IKEA APP 기획서 표지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>서비스 개선</span><span>아이트래킹</span><span>리뉴얼</span></span><h3>IKEA APP</h3><p>‘쇼룸’ 제품 배치 기능 개선 프로젝트</p></div>
     </a>
     <a class="other" href="speechmate.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/speechmate.phone.webp"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/speechmate.webp" width="1920" height="1080" alt="스피치메이트 VR 프로젝트 대표 이미지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/speechmate.phone.webp"><!--phone--><img data-cover-fallback src="../assets/img/speechmate.webp" width="1920" height="1080" alt="스피치메이트 VR 프로젝트 대표 이미지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>신규 서비스 기획</span><span>가설 검증</span><span>MVP</span></span><h3>스피치메이트 <small>| Speech Mate</small></h3><p>VR 발표 리플레이·진단 프로젝트</p></div>
     </a>
   </div>
   <div class="others" id="archive">
     <a class="other" href="ezl.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/ezl.phone.webp?v=4"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/ezl.webp?v=4" width="1920" height="1080" alt="모바일 이즐 기획서 표지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/ezl.phone.webp?v=4"><!--phone--><img data-cover-fallback src="../assets/img/ezl.webp?v=4" width="1920" height="1080" alt="모바일 이즐 기획서 표지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>리뉴얼</span><span>생성형 AI</span></span><h3>모바일 이즐</h3><p>결제와 사용처가 바로 보이는 홈 화면 재설계 프로젝트</p></div>
     </a>
     <a class="other" href="banksalad.html">
-      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/banksalad.phone.webp?v=2"><!--phone--><img onerror="this.parentNode.firstChild.remove();this.onerror=null" src="../assets/img/banksalad.webp?v=2" width="1920" height="1080" alt="뱅크샐러드 기획서 표지" loading="lazy"></picture></div>
+      <div class="thumb"><picture><source media="(max-width:760px)" srcset="../assets/img/banksalad.phone.webp?v=2"><!--phone--><img data-cover-fallback src="../assets/img/banksalad.webp?v=2" width="1920" height="1080" alt="뱅크샐러드 기획서 표지" loading="lazy"></picture></div>
       <div class="o-body"><span class="project-type"><span>마케팅</span><span>브랜딩</span></span><h3>뱅크샐러드</h3><p>서비스 개선 및 브랜딩 강화 프로젝트</p></div>
     </a>
   </div>
   <a class="btn" href="../index.html">메인 페이지로</a>
 </section>
 </main>
-<script src="../assets/line.js?v=181"></script>
+<script src="../assets/line.js?v=184"></script>
 </body>
 </html>
