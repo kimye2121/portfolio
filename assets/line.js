@@ -172,52 +172,35 @@ function zoomPicker(pick) {
   const experience = document.querySelector('#experience');
   const workSteps = [...document.querySelectorAll('.work-flow .node')];
   const workList = experience?.querySelector('.work-flow');
-  // Integer destinations only: the line settles on a number or beyond the viewport.
-  let workGoal = -1, workValue = -1, workFrame = 0, workTime = 0, stopsPx = [];
-  let workVertical = phone.matches;
+  // Start once on entry. Only reset when the whole section is below the viewport.
+  let workStart = null, workFrame = 0, workLength = 0, workMarks = [];
   function drawWorkFlow(now) {
-    const step = Math.max(0, Math.min(50, now - workTime)) / 700;
-    workTime = now;
-    workValue += Math.max(-step, Math.min(step, workGoal - workValue));
-    if (Math.abs(workGoal - workValue) < .001) workValue = workGoal;
-    const i = Math.floor(workValue);
-    const from = stopsPx[i + 1], to = stopsPx[i + 2] ?? from;
-    workList.style.setProperty('--reach', (from + (to - from) * (workValue - i)) + 'px');
+    const t = reduce ? 1 : workStart === null ? 0 : Math.min(1, Math.max(0, now - workStart) / 2600);
+    const reach = workLength * t * (.5 + t * (1.5 - t));
+    workList.style.setProperty('--reach', reach + 'px');
+    const current = workMarks.findLastIndex(mark => mark <= reach);
     workSteps.forEach((node, index) => {
-      node.classList.toggle('on', workValue >= index);
-      node.classList.toggle('current', !reduce && index === Math.min(workSteps.length - 1, i));
+      node.classList.toggle('on', workStart !== null && index <= current);
+      node.classList.toggle('current', !reduce && workStart !== null && index === current);
     });
-    workFrame = workValue === workGoal ? 0 : requestAnimationFrame(drawWorkFlow);
+    workFrame = workStart !== null && t < 1 ? requestAnimationFrame(drawWorkFlow) : 0;
   }
 
   function updateWorkFlow() {
     if (!workSteps.length) return;
-    const box = experience.getBoundingClientRect();
     const points = workSteps.map(node => node.getBoundingClientRect());
     const y = points[0].top + points[0].height / 2;
-    const last = points.length - 1;
-    let next;
     if (phone.matches) {
-      const rows = points.map(p => p.top + p.height / 2);
-      stopsPx = [0, ...rows.map(v => v - y), rows[last] - y];
-      next = rows.findLastIndex(v => v <= innerHeight * .72);
-      if (reduce) next = last;
+      workMarks = points.map(p => p.top + p.height / 2 - y);
+      workLength = workMarks.at(-1);
     } else {
       workList.style.setProperty('--origin', (-workList.getBoundingClientRect().left - 1) + 'px');
-      stopsPx = [0, ...points.map(p => p.left + p.width / 2 + 1), innerWidth + 2];
-      const start = innerHeight - y;
-      const travel = innerHeight * .44; // Start the exit just before the line reaches mid-screen.
-      next = Math.max(-1, Math.min(last + 1, Math.ceil((last + 1) * start / travel) - 1));
-      if (reduce) next = last + 1;
+      workMarks = points.map(p => p.left + p.width / 2 + 1);
+      workLength = innerWidth + 2;
     }
-    workGoal = next;
-    if (reduce || workVertical !== phone.matches || box.top >= innerHeight || box.bottom <= 0) workValue = next;
-    else if (phone.matches && workValue < 0 && next >= 0) workValue = 0;
-    workVertical = phone.matches;
-    if (!workFrame) {
-      workTime = performance.now();
-      drawWorkFlow(workTime);
-    }
+    if (!reduce && experience.getBoundingClientRect().top >= innerHeight) workStart = null;
+    else if (workStart === null && (reduce || y <= innerHeight)) workStart = performance.now();
+    if (!workFrame) drawWorkFlow(performance.now());
   }
 
   function update() {
