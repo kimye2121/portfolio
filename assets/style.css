@@ -203,23 +203,18 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   #experience .h1{font-size:clamp(26px,4.8vh,40px)}
 }
 /* A connector spans the gap to the next numbered step. */
-.work-flow{--axis:50%;--join:var(--s-5);list-style:none;gap:var(--join)}
-@media (min-width:761px){
-  .work-flow{text-align:center;text-wrap:balance}
-  .work-flow li:first-child h3::before,.work-flow li:last-child h3::after{
-    content:"";position:absolute;right:50%;top:var(--s-4);height:2px;width:var(--entry-width,0);
-    background:var(--blue);transform-origin:left;transform:translateY(-50%) scaleX(var(--entry,0));pointer-events:none}
-  .work-flow li:last-child h3::after{right:auto;left:50%;width:var(--exit-width,0);transform:translateY(-50%) scaleX(var(--exit,0))}
-}
+.work-flow{--axis:50%;--join:var(--s-5);list-style:none;gap:var(--join);position:relative}
+.work-flow::after{content:"";position:absolute;pointer-events:none;top:var(--s-4);left:var(--origin);height:2px;width:var(--reach,0);
+  transform:translateY(-50%);background:linear-gradient(to right,var(--trail-faint),var(--blue))}
+@media (min-width:761px){.work-flow{text-align:center;text-wrap:balance}}
 .work-flow .pillar{position:relative;border:0;padding-top:var(--s-7)}
 .work-flow .node{left:var(--axis);top:var(--s-4);display:grid;place-items:center;font-size:15px;line-height:1;color:var(--ink-3)}
 .work-flow .node.on{color:var(--blue)}
 .work-flow .node.current{color:var(--on-blue)}
 .work-flow h3{transition:color .35s var(--ease)}
 .work-flow h3:has(.current){color:var(--blue)}
-.work-flow li:not(:last-child)::before,.work-flow li:not(:last-child)::after{
+.work-flow li:not(:last-child)::before{
   content:"";position:absolute;left:var(--axis);top:var(--s-4);width:calc(100% + var(--join));height:2px;background:var(--line-base);transform:translateY(-50%)}
-.work-flow li:not(:last-child)::after{background:var(--blue);transform-origin:left;transform:translateY(-50%) scaleX(var(--progress,1))}
 #experience .pillar p,#experience .lead{color:var(--ink-2)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-7);margin-top:var(--sec-y)}
 /* two even columns: education + awards on the left, the long activity list on the right */
@@ -547,9 +542,10 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   .work-flow .node{font-size:13px}
   #experience .work-flow{--axis:var(--s-4);--join:var(--s-4);margin-top:var(--s-4);gap:var(--join)}
   .work-flow .pillar{padding:0 0 0 var(--s-7)}
-  .work-flow li:not(:last-child)::before,.work-flow li:not(:last-child)::after{
+  .work-flow li:not(:last-child)::before{
     width:2px;height:calc(100% + var(--join));transform:translateX(-50%)}
-  .work-flow li:not(:last-child)::after{transform-origin:top;transform:translateX(-50%) scaleY(var(--progress,1))}
+  .work-flow::after{left:var(--axis);width:2px;height:var(--reach,0);transform:translateX(-50%);
+    background:linear-gradient(to bottom,var(--trail-faint),var(--blue))}
   .process{display:none}                     /* the three paragraphs above already say it; the wide diagram doesn't read on a phone */
   .meta-row{flex-wrap:wrap}
   .hero-contact{font-size:14px}
