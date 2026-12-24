@@ -206,7 +206,7 @@ function zoomPicker(pick) {
       workList.style.setProperty('--origin', (-workList.getBoundingClientRect().left - 1) + 'px');
       stopsPx = [0, ...points.map(p => p.left + p.width / 2 + 1), innerWidth + 2];
       const start = innerHeight - y;
-      const travel = Math.max(1, start + box.top - top.offsetHeight + innerHeight * .12);
+      const travel = innerHeight * .44; // Start the exit just before the line reaches mid-screen.
       next = Math.max(-1, Math.min(last + 1, Math.ceil((last + 1) * start / travel) - 1));
       if (reduce) next = last + 1;
     }
